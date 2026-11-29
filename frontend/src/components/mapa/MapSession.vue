@@ -24,6 +24,8 @@ import MapEvento from './MapEvento.vue'
 import MapCultura from './MapCultura.vue'
 import MapCiencia from './MapCiencia.vue'
 import MapGobiernoPanel from './MapGobiernoPanel.vue'
+import MapGuia from './MapGuia.vue'
+import { useAvisoTurno, sonidoTurno } from './avisoTurno.js'
 
 const props = defineProps({
   partidaInicial: { type: Object, required: true }
@@ -156,6 +158,7 @@ const ataqueAbierto = ref(null)    // {desde, hasta} | null
 const tileEn = (x, y) => vista.value.mapa[y * vista.value.config.tamanoMapa + x]
 
 const esMiTurno = computed(() => puedeJugar(vista.value, jugadorId))
+useAvisoTurno(computed(() => vista.value.estado === 'jugando' && esMiTurno.value && !esEspectador.value))
 
 // El backend no guarda un campo "anfitrion": lo unico estable es que
 // `unirse` va empujando jugadores al arreglo en el orden en que entran
@@ -763,6 +766,9 @@ onUnmounted(() => {
           <button class="cerrar-cronica" title="Ocultar la crónica" aria-label="Ocultar la crónica" @click="cronicaAbierta = false">✕</button>
           <MapRoundLog :narrativas="narrativas" />
         </div>
+
+        <!-- Los pasos suponen que se puede reclutar y mover: solo para quien lleva los dos cargos. -->
+        <MapGuia v-if="vista.estado === 'jugando' && esJefeEstado && esJefeGobierno" />
       </div>
     </div>
 
@@ -798,8 +804,12 @@ onUnmounted(() => {
       <button class="btn-primario btn-peligro" @click="confirmarSalida">Sí, salir</button>
     </MapDialogo>
 
-    <MapDialogo :abierto="temaAbierto" titulo="Apariencia" @cerrar="temaAbierto = false">
+    <MapDialogo :abierto="temaAbierto" titulo="Apariencia y sonido" @cerrar="temaAbierto = false">
       <MapTema />
+      <label class="opcion-sonido">
+        <input v-model="sonidoTurno" type="checkbox">
+        Sonido y vibración cuando te toca
+      </label>
     </MapDialogo>
 
     <MapDialogo :abierto="ciudadanoAbierto" titulo="Tu vida de ciudadano" @cerrar="ciudadanoAbierto = false">
@@ -1019,6 +1029,8 @@ onUnmounted(() => {
 .btn-salir:hover { background: rgb(var(--t-peligro) / 0.35); }
 
 .salida-aviso { margin: 0; line-height: 1.45; }
+
+.opcion-sonido { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
 
 /* De quien es la casilla ajena que se toco. */
 .casilla-ajena {
