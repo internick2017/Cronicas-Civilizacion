@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapSubdivisiones.vue -->
 <script setup>
 import { computed, ref } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 // El arbol de subdivisiones del Estado federal. Todo lo que muestra (tipos,
 // niveles, prioridades) sale de /api/map/constantes; el backend vuelve a validar.
@@ -11,7 +12,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['crear', 'renombrar', 'asignar', 'desasignar', 'quitar', 'cabecera'])
 
-const NOMBRE_PRIORIDAD = { defensa: 'Defensa', comida: 'Comida', ciencia: 'Ciencia', economia: 'Economía' }
+const NOMBRE_PRIORIDAD = { defensa: tr('Defensa'), comida: tr('Comida'), ciencia: tr('Ciencia'), economia: tr('Economía') }
 const tipos = computed(() => props.constantes.tiposSubdivision || [])
 // "ciencia" es una prioridad solo si la ciencia existe en la partida (igual que en MapAyuda).
 const prioridades = computed(() =>
@@ -116,9 +117,7 @@ const alCambiarTipo = () => {
 <template>
   <div class="subdivisiones">
     <small>
-      En el Estado federal todas tus ciudades se administran solas al terminar tu turno. Armá un árbol
-      (País, Departamento, Distrito, Condado, Municipio, Freguesia) para elegir otra prioridad y para que
-      los problemas los resuelva la subdivisión más chica que cubra la zona.
+      {{ tr('En el Estado federal todas tus ciudades se administran solas al terminar tu turno. Armá un árbol (País, Departamento, Distrito, Condado, Municipio, Freguesia) para elegir otra prioridad y para que los problemas los resuelva la subdivisión más chica que cubra la zona.') }}
     </small>
 
     <ul v-if="arbol.length" class="arbol">
@@ -127,22 +126,22 @@ const alCambiarTipo = () => {
           <div class="datos">
             <template v-if="editando === s.id">
               <input v-model="nombreEditado" class="entrada" maxlength="30" @keyup.enter="confirmarRenombrar" @keyup.esc="editando = null">
-              <button class="mini" @click="confirmarRenombrar">Guardar</button>
+              <button class="mini" @click="confirmarRenombrar">{{ tr('Guardar') }}</button>
             </template>
             <template v-else>
               <strong>{{ s.nombre }}</strong>
               <small>
                 {{ nombreTipo(s.tipo) }} ·
-                {{ s.prioridad ? NOMBRE_PRIORIDAD[s.prioridad] : 'hereda prioridad' }} ·
-                {{ s.ciudades.length ? s.ciudades.map(nombreDeCiudad).join(', ') : 'sin ciudades directas' }}
+                {{ s.prioridad ? NOMBRE_PRIORIDAD[s.prioridad] : tr('hereda prioridad') }} ·
+                {{ s.ciudades.length ? s.ciudades.map(nombreDeCiudad).join(', ') : tr('sin ciudades directas') }}
               </small>
-              <small v-if="s.cabecera" class="cabecera">🏛️ Cabecera: {{ nombreDeCiudad(s.cabecera) }}</small>
+              <small v-if="s.cabecera" class="cabecera">{{ tr('🏛️ Cabecera: {0}', [nombreDeCiudad(s.cabecera)]) }}</small>
             </template>
           </div>
           <div class="acciones">
-            <button class="mini" @click="empezarRenombrar(s)">Renombrar</button>
-            <button class="mini" @click="empezarAsignar(s)">Ciudades</button>
-            <button class="mini" @click="emit('quitar', s.id)">Quitar</button>
+            <button class="mini" @click="empezarRenombrar(s)">{{ tr('Renombrar') }}</button>
+            <button class="mini" @click="empezarAsignar(s)">{{ tr('Ciudades') }}</button>
+            <button class="mini" @click="emit('quitar', s.id)">{{ tr('Quitar') }}</button>
           </div>
         </div>
         <select
@@ -151,39 +150,39 @@ const alCambiarTipo = () => {
           :value="claveCabecera(s)"
           @change="elegirCabecera(s, $event.target.value)"
         >
-          <option value="">Sin cabecera</option>
+          <option value="">{{ tr('Sin cabecera') }}</option>
           <option v-for="c in territorio(s)" :key="`${c.x},${c.y}`" :value="`${c.x},${c.y}`">
-            Cabecera: {{ nombreDeCiudad(c) }}
+            {{ tr('Cabecera: {0}', [nombreDeCiudad(c)]) }}
           </option>
         </select>
         <div v-if="asignando === s.id" class="asignar">
-          <small>Marcá las ciudades de esta subdivisión (las que estén en otra se mueven acá).</small>
+          <small>{{ tr('Marcá las ciudades de esta subdivisión (las que estén en otra se mueven acá).') }}</small>
           <label v-for="c in misCiudades" :key="c.clave" class="check">
             <input v-model="ciudadesAsignar" type="checkbox" :value="c.clave"> {{ c.nombre }}
           </label>
-          <button class="mini" @click="confirmarAsignar">Guardar ciudades</button>
+          <button class="mini" @click="confirmarAsignar">{{ tr('Guardar ciudades') }}</button>
         </div>
       </li>
     </ul>
-    <em v-else class="vacio">Todavía no hay subdivisiones: todas tus ciudades dependen directo del País.</em>
+    <em v-else class="vacio">{{ tr('Todavía no hay subdivisiones: todas tus ciudades dependen directo del País.') }}</em>
 
-    <h5>Crear subdivisión</h5>
-    <input v-model="nombre" class="entrada ancha" placeholder="Nombre" maxlength="30">
+    <h5>{{ tr('Crear subdivisión') }}</h5>
+    <input v-model="nombre" class="entrada ancha" :placeholder="tr('Nombre')" maxlength="30">
     <select v-model="tipo" class="entrada ancha" @change="alCambiarTipo">
-      <option v-for="t in tipos" :key="t.tipo" :value="t.tipo">{{ t.nombre }} (nivel {{ t.nivel }})</option>
+      <option v-for="t in tipos" :key="t.tipo" :value="t.tipo">{{ tr('{0} (nivel {1})', [t.nombre, t.nivel]) }}</option>
     </select>
     <select v-model="padreId" class="entrada ancha">
-      <option value="">Dentro del País</option>
-      <option v-for="s in padresPosibles" :key="s.id" :value="s.id">Dentro de {{ s.nombre }} ({{ nombreTipo(s.tipo) }})</option>
+      <option value="">{{ tr('Dentro del País') }}</option>
+      <option v-for="s in padresPosibles" :key="s.id" :value="s.id">{{ tr('Dentro de {0} ({1})', [s.nombre, nombreTipo(s.tipo)]) }}</option>
     </select>
     <select v-model="prioridad" class="entrada ancha">
-      <option value="">Heredar la prioridad</option>
+      <option value="">{{ tr('Heredar la prioridad') }}</option>
       <option v-for="p in prioridades" :key="p" :value="p">{{ NOMBRE_PRIORIDAD[p] || p }}</option>
     </select>
     <label v-for="c in misCiudades" :key="c.clave" class="check">
       <input v-model="elegidas" type="checkbox" :value="c.clave"> {{ c.nombre }}
     </label>
-    <button class="boton" :disabled="!puedeCrear" @click="crear"><strong>Crear subdivisión</strong></button>
+    <button class="boton" :disabled="!puedeCrear" @click="crear"><strong>{{ tr('Crear subdivisión') }}</strong></button>
   </div>
 </template>
 

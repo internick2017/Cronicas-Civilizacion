@@ -1,23 +1,27 @@
 <!-- frontend/src/components/mapa/ModeSelect.vue -->
 <script setup>
+import { IDIOMAS, NOMBRES, cambiarIdioma, enlace, idioma, tr } from '../../i18n/idioma.js'
 const emit = defineEmits(['elegir-modo'])
 </script>
 
 <template>
   <div class="mode-select">
-    <h1>Crónicas de Civilización</h1>
-    <p class="subtitle">Elegí cómo querés jugar</p>
+    <div class="idiomas" role="group" :aria-label="tr('Idioma')">
+      <button v-for="i in IDIOMAS" :key="i" type="button" :lang="i" :aria-pressed="i === idioma" @click="cambiarIdioma(i)">{{ NOMBRES[i] }}</button>
+    </div>
+    <h1>{{ tr('Crónicas de Civilización') }}</h1>
+    <p class="subtitle">{{ tr('Elegí cómo querés jugar') }}</p>
     <div class="mode-cards">
       <button class="mode-card" @click="emit('elegir-modo', 'narrativo')">
-        <h2>📖 Modo narrativo</h2>
-        <p>Historia colaborativa guiada por un narrador IA.</p>
+        <h2>{{ tr('📖 Modo narrativo') }}</h2>
+        <p>{{ tr('Historia colaborativa guiada por un narrador, con o sin IA.') }}</p>
       </button>
       <button class="mode-card" @click="emit('elegir-modo', 'mapa')">
-        <h2>🗺️ Modo mapa <span class="beta">beta</span></h2>
-        <p>Estrategia por turnos sobre un mapa de casillas.</p>
+        <h2>{{ tr('🗺️ Modo mapa') }} <span class="beta">{{ tr('beta') }}</span></h2>
+        <p>{{ tr('Estrategia por turnos sobre un mapa de casillas.') }}</p>
       </button>
     </div>
-    <a class="volver" href="https://juegos-nick.vercel.app">Volver a los juegos</a>
+    <a class="volver" :href="enlace('https://juegos-nick.vercel.app')">{{ tr('Volver a los juegos') }}</a>
   </div>
 </template>
 
@@ -32,6 +36,28 @@ const emit = defineEmits(['elegir-modo'])
   color: #ecf0f1;
   text-align: center;
   padding: 2rem;
+}
+
+.idiomas {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.idiomas button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #ecf0f1;
+  cursor: pointer;
+}
+
+.idiomas button[aria-pressed='true'] {
+  background: #ecf0f1;
+  color: #1f2937;
+  font-weight: 700;
 }
 
 .subtitle {

@@ -1,5 +1,6 @@
 // Aviso de "te toca": sonido, vibracion y titulo de la pestaña.
 import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const PREF = 'mapa.sonidoTurno'
 export const sonidoTurno = ref(localStorage.getItem(PREF) !== 'no')
@@ -34,7 +35,7 @@ const sonar = () => {
 export function useAvisoTurno(meToca) {
   const titulo = document.title
   watch(meToca, (ahora) => {
-    document.title = ahora ? `🔔 Te toca · ${titulo}` : titulo
+    document.title = ahora ? tr('🔔 Te toca · {0}', [titulo]) : titulo
   }, { immediate: true })
   watch(meToca, (ahora) => {
     if (ahora && sonidoTurno.value) sonar()

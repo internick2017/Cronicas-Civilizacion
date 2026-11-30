@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { LOCALE, tr } from '../../i18n/idioma.js'
 
 // Tamaño libre del mapa: deslizador + numero + atajos. Los limites vienen del
 // backend (es una regla del juego, no de la pantalla).
@@ -14,12 +15,12 @@ const props = defineProps({
 const tamano = defineModel({ type: Number, required: true })
 
 const ATAJOS = [
-  { valor: 10, etiqueta: 'Mini' },
-  { valor: 14, etiqueta: 'Chico' },
-  { valor: 20, etiqueta: 'Mediano' },
-  { valor: 28, etiqueta: 'Grande' },
-  { valor: 36, etiqueta: 'Enorme' },
-  { valor: 60, etiqueta: 'Gigante' },
+  { valor: 10, etiqueta: tr('Mini') },
+  { valor: 14, etiqueta: tr('Chico') },
+  { valor: 20, etiqueta: tr('Mediano') },
+  { valor: 28, etiqueta: tr('Grande') },
+  { valor: 36, etiqueta: tr('Enorme') },
+  { valor: 60, etiqueta: tr('Gigante') },
 ]
 
 const AVISO_DESDE = 36
@@ -28,8 +29,8 @@ const medidas = computed(() => {
   const otro = props.otro ?? tamano.value
   return props.lado === 'alto' ? { ancho: otro, alto: tamano.value } : { ancho: tamano.value, alto: otro }
 })
-const casillas = computed(() => (medidas.value.ancho * medidas.value.alto).toLocaleString('es'))
-const nombre = computed(() => (props.lado === 'alto' ? 'Alto del mapa' : props.lado === 'ancho' ? 'Ancho del mapa' : 'Tamaño del mapa'))
+const casillas = computed(() => (medidas.value.ancho * medidas.value.alto).toLocaleString(LOCALE))
+const nombre = computed(() => (props.lado === 'alto' ? tr('Alto del mapa') : props.lado === 'ancho' ? tr('Ancho del mapa') : tr('Tamaño del mapa')))
 
 // Al escribir se acepta cualquier cosa; al salir del campo se corrige al rango.
 const fijar = (crudo) => {
@@ -47,7 +48,7 @@ const fijar = (crudo) => {
         :min="min"
         :max="max"
         :value="tamano"
-        aria-label="Tamaño del mapa"
+        :aria-label="tr('Tamaño del mapa')"
         @input="fijar($event.target.value)"
       />
       <input
@@ -56,15 +57,14 @@ const fijar = (crudo) => {
         :min="min"
         :max="max"
         :value="tamano"
-        aria-label="Tamaño del mapa en casillas por lado"
+        :aria-label="tr('Tamaño del mapa en casillas por lado')"
         @change="fijar($event.target.value); $event.target.value = tamano"
       />
     </div>
-    <p class="tamano-resumen">{{ nombre }}: {{ medidas.ancho }}×{{ medidas.alto }} = {{ casillas }} casillas ({{ min }} a {{ max }})</p>
+    <p class="tamano-resumen">{{ tr('{0}: {1}×{2} = {3} casillas ({4} a {5})', [nombre, medidas.ancho, medidas.alto, casillas, min, max]) }}</p>
     <!-- Medido con maquinas dificiles (300 rondas): en 36 terminó 1 de 2 partidas y en 60 ninguna. -->
     <p v-if="medidas.ancho * medidas.alto >= AVISO_DESDE * AVISO_DESDE" class="tamano-aviso">
-      Mapa grande: la partida puede durar cientos de rondas. Conviene bajar la
-      dominación para ganar o poner un límite de rondas (más abajo).
+      {{ tr('Mapa grande: la partida puede durar cientos de rondas. Conviene bajar la dominación para ganar o poner un límite de rondas (más abajo).') }}
     </p>
     <div class="tamano-atajos">
       <button

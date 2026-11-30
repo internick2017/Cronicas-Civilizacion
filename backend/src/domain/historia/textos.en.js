@@ -1,0 +1,143 @@
+// Local narrator lines in English. Same placeholders as textos.es.js.
+export const TEXTOS_EN = {
+  conectores: ['Meanwhile,', 'At the same time,', 'Soon after,'],
+  intencion: ['{n} decides: «{frase}».', '{n} dares: «{frase}».', '{n} proposes: «{frase}».'],
+  consecuencias: {
+    atacar: [
+      'The move by {n} is fast and precise, and tension fills the scene.',
+      '{n} does not hesitate: the blow rings out and forces everyone to react.',
+      'The charge by {n} opens a gap and changes the pace of everything going on.',
+    ],
+    hablar: [
+      'The words of {n} are heard clearly, and someone nearby lowers their guard.',
+      'After {n} speaks, the silence grows heavy, until an unexpected answer arrives.',
+      'The voice of {n} stirs curiosity, and every eye turns that way.',
+    ],
+    explorar: [
+      'Among the shadows, {n} discovers {hallazgo}.',
+      'Stepping carefully, {n} finds {hallazgo}.',
+      'The search by {n} pays off: before everyone appears {hallazgo}.',
+    ],
+    huir: [
+      'With a nimble move, {n} gains distance and leaves the worst behind.',
+      '{n} slips away just in time, though the echo of the chase stays close.',
+      'The plan of {n} works, but leaves a clue someone could follow.',
+    ],
+    usar: [
+      'With steady hands, {n} gets what they were after, and something changes around them.',
+      '{n} manages it, and right away there appears {hallazgo}.',
+      'The gesture of {n} sets off something nobody had foreseen.',
+    ],
+    ayudar: [
+      'The gesture of {n} lifts the spirits of the group, which regains its strength.',
+      '{n} looks after the others, and trust grows between everyone.',
+      'Thanks to {n}, the group breathes a sigh of relief and moves on.',
+    ],
+    otro: [
+      'The decision of {n} leaves a mark, and the world seems to answer.',
+      'What {n} does changes the course of the scene, though nobody knows yet how far.',
+      'The path of {n} crosses an unsettling detail that nobody expected.',
+    ],
+  },
+  recuerdo: [
+    'What {n} tried before («{frase}») can still be felt in the air.',
+    'Nobody forgets that {n} had said before: «{frase}».',
+  ],
+  cierre: [
+    'The end draws near, and every decision weighs more than ever.',
+    'Everything points to a close ending: it is time to resolve what was left open.',
+  ],
+  ultimaRonda: 'This is the last round: the ending is within everyone’s reach.',
+  invitacion: [
+    'What will each of you do next?',
+    'The story is left open: the next move is yours.',
+    'The road is still open. What will you decide now?',
+  ],
+  ganchoGlobal: [
+    'Suddenly, {peligro}. Nobody can stand still.',
+    'Suddenly, {peligro}, and everyone feels time running out.',
+  ],
+  ganchoDirigido: [
+    'Suddenly, {peligro}, and all eyes turn to {n}: what will happen next?',
+    'Suddenly, {peligro}. {n} is the closest one. How will they react?',
+  ],
+  apertura: 'It all begins in {lugar}. There gather {nombres}, not suspecting that something is about to change.',
+  aperturaColaborativa: 'The story is yours: who takes the first step?',
+  aperturaGancho: 'Suddenly, {peligro}. It is time to act.',
+  epilogoInicio: 'And so this story comes to its end.',
+  epilogoRecuerdo: ['It will be remembered that {n} said: «{frase}».', 'Nobody will forget when {n} proposed: «{frase}».'],
+  epilogoCierre: 'And so, {final}.',
+  sinAcciones: 'Nobody dares to move yet, and the world waits in silence.',
+  companero: {
+    nombre: 'The Machine',
+    personajes: ['Spark', 'Rascal', 'Rogue', 'Imp'],
+    acciones: [
+      'I hit {objeto} to see what happens',
+      'I push {objeto} without thinking twice',
+      'I shout that {otro} knows more than they say',
+      'I enter where nobody dares to go',
+      'I hide with {objeto} and let {otro} face the trouble',
+      'I grab {objeto} from the hands of {otro}',
+      'I tell everyone I have a plan, even though it is a lie',
+      'I open {objeto} even though they said no',
+      'I throw {objeto} at the first shadow I see',
+      'I run off with {objeto} under my arm',
+      'I shout for everyone to follow {otro}',
+      'I attack without warning anyone who crosses my path',
+      'I activate {objeto} even though nobody asked me to',
+      'I throw {objeto} toward {otro}',
+    ],
+    reacciones: {
+      peligro: [
+        'I attack first, because {peligro} and I will not wait',
+        'I shout to everyone that {peligro} and that I will handle it, though I have no plan',
+        'Since {peligro}, I enter where nobody dares to go',
+        'I run toward the trouble just as {peligro}',
+      ],
+      hallazgo: [
+        'I grab {hallazgo} before anyone else and I will not let go',
+        'I push whoever comes near {hallazgo}',
+        'I explore {hallazgo} on my own, without warning anyone',
+        'I open {hallazgo} even though nobody gave me permission',
+      ],
+    },
+  },
+  union: ' and ',
+  generos: {
+    fantasy: {
+      lugar: ['a valley between mountains where the mist smells of ancient magic', 'the ruins of an elven tower covered in glowing vines', 'a village by the forest where the lanterns light themselves'],
+      hallazgo: ['an ancient rune pulsing with a faint light', 'a stone chest carved with forgotten symbols', 'a hidden trail glowing beneath the roots'],
+      peligro: ['a roar shakes the mountains', 'a winged shadow covers the sky', 'a group of hooded figures blocks the way'],
+      objeto: ['the ancient rune', 'the stone chest', 'the enchanted door'],
+      final: ['the kingdom is at peace at last, and the bards already sing of what happened', 'the runes go dark one by one and the valley falls calm', 'the mist clears and reveals a new dawn for everyone'],
+    },
+    historical: {
+      lugar: ['a walled city on the eve of a great fair', 'a bustling harbor where ships from distant lands dock', 'a camp by a river, with tents and banners in the wind'],
+      hallazgo: ['a parchment sealed with red wax', 'an old map with a route marked by hand', 'a forgotten letter that changes what they thought they knew'],
+      peligro: ['the drums of an approaching army are heard', 'rumors of treason spread through the council', 'a storm threatens to ruin the harvest'],
+      objeto: ['the seal of the council', 'the powder keg', 'the enemy flag'],
+      final: ['history writes their names among those who changed their time', 'the chroniclers write down what happened, and the people will retell it for generations', 'peace comes at last and the bells announce a new age'],
+    },
+    'sci-fi': {
+      lugar: ['an orbiting space station, with dim lights and metal corridors', 'a ship adrift near a violet nebula', 'a colony on a distant planet beneath two moons'],
+      hallazgo: ['an encrypted signal on the main terminal', 'a data module nobody had on record', 'a sealed door that opens when it recognizes their voices'],
+      peligro: ['a proximity alarm lights up in red', 'a reactor failure dims the lights little by little', 'an unknown fleet drops out of hyperspace'],
+      objeto: ['the red lever', 'the control panel', 'the emergency pod'],
+      final: ['the systems return to normal and the stars seem closer', 'the last mission report is safe in the central archive', 'the ship sets course for home, its mission accomplished'],
+    },
+    mystery: {
+      lugar: ['an old mansion where a clock stopped at midnight', 'a coastal town wrapped in fog, with its windows shut', 'an empty theater where one light is still on'],
+      hallazgo: ['a muddy footprint that matches nobody', 'a note written in ink that is still wet', 'a drawer with a false bottom and a crossed-out name'],
+      peligro: ['footsteps stop right behind them', 'a light goes out and leaves the room in the dark', 'a witness changes their story at the last minute'],
+      objeto: ['the crooked painting', 'the safe', 'the stopped clock'],
+      final: ['the last piece fits and the mystery is solved at last', 'the truth comes to light and nobody looks at the mansion the same way again', 'the culprit is revealed and the town breathes a sigh of relief'],
+    },
+    'sports-sim': {
+      lugar: ['a stadium packed to the last seat before the deciding match', 'a locker room where the team focuses before taking the field', 'a summer tournament with the stands full of flags'],
+      hallazgo: ['a rehearsed play that surprises the rivals', 'a gap in the defense nobody had seen', 'an unexpected ally who lifts the energy of the team'],
+      peligro: ['a rival picks up the pace in the final minutes', 'an injury forces a change of plan', 'a controversial call by the referee changes the course of the match'],
+      objeto: ['the rival’s ball', 'the referee’s whistle', 'the coach’s clipboard'],
+      final: ['the final whistle blows and the whole stadium rises to its feet', 'the trophy shines high while the team celebrates together', 'the season ends with applause and a memory nobody will forget'],
+    },
+  },
+};

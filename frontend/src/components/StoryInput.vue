@@ -10,7 +10,7 @@
             <div class="player-class">{{ getPlayerDisplayClass(props.currentPlayer) }}</div>
           </div>
           <div class="turn-indicator">
-            <span class="turn-badge">✍️ Es tu turno</span>
+            <span class="turn-badge">{{ tr('✍️ Es tu turno') }}</span>
           </div>
         </div>
       </div>
@@ -19,8 +19,8 @@
       <div class="turn-banner waiting-turn" v-else-if="props.currentPlayer">
         <div class="waiting-message">
           <div class="waiting-icon">⏳</div>
-          <span v-if="props.turnMode === 'simultaneous'">✅ Enviado — esperando a los demás…</span>
-          <span v-else>Le toca a <strong>{{ props.nextPlayerName }}</strong></span>
+          <span v-if="props.turnMode === 'simultaneous'">{{ tr('✅ Enviado, esperando a los demás…') }}</span>
+          <span v-else>{{ tr('Le toca a') }} <strong>{{ props.nextPlayerName }}</strong></span>
         </div>
       </div>
     </div>
@@ -48,7 +48,7 @@
             <div class="char-counter" :class="{ warning: actionText.length > 250 }">
               {{ actionText.length }}/280
             </div>
-            <span v-if="isListening" class="listening-indicator">🎙️ Escuchando…</span>
+            <span v-if="isListening" class="listening-indicator">{{ tr('🎙️ Escuchando…') }}</span>
           </div>
           <div class="input-buttons">
             <button
@@ -57,7 +57,7 @@
               class="mic-btn"
               :class="{ listening: isListening }"
               :disabled="micDisabled"
-              :title="isListening ? 'Detener dictado' : 'Dictar por voz'"
+              :title="isListening ? tr('Detener dictado') : tr('Dictar por voz')"
             >
               {{ isListening ? '🔴' : '🎤' }}
             </button>
@@ -65,7 +65,7 @@
               @click="clearInput"
               class="clear-btn"
               :disabled="!actionText.trim() || props.isSubmitting"
-              title="Limpiar"
+              :title="tr('Limpiar')"
             >
               🗑️
             </button>
@@ -74,10 +74,10 @@
               class="submit-btn"
               :disabled="!canSubmit"
               :class="{ loading: props.isSubmitting }"
-              title="Enviar acción (Ctrl+Enter)"
+              :title="tr('Enviar acción (Ctrl+Enter)')"
             >
-              <span v-if="!props.isSubmitting">📤 Enviar</span>
-              <span v-else class="loading-text">Generando...</span>
+              <span v-if="!props.isSubmitting">{{ tr('📤 Enviar') }}</span>
+              <span v-else class="loading-text">{{ tr('Generando...') }}</span>
             </button>
           </div>
         </div>
@@ -85,12 +85,12 @@
     </div>
 
     <div class="input-help">
-      <div class="help-title">💡 Consejos para escribir tu acción:</div>
+      <div class="help-title">{{ tr('💡 Consejos para escribir tu acción:') }}</div>
       <ul class="help-list">
-        <li>Describe qué hace tu personaje de manera clara y específica</li>
-        <li>Puedes incluir diálogo, pensamientos o descripciones</li>
-        <li>Mantén la continuidad con la historia anterior</li>
-        <li>Usa Ctrl+Enter para enviar rápidamente</li>
+        <li>{{ tr('Describe qué hace tu personaje de manera clara y específica') }}</li>
+        <li>{{ tr('Puedes incluir diálogo, pensamientos o descripciones') }}</li>
+        <li>{{ tr('Mantén la continuidad con la historia anterior') }}</li>
+        <li>{{ tr('Usa Ctrl+Enter para enviar rápidamente') }}</li>
       </ul>
     </div>
 
@@ -111,6 +111,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import { useSpeechToText } from '../composables/useSpeechToText.js'
+import { LOCALE, tr, trServidor } from '../i18n/idioma.js'
 
 const props = defineProps({
   currentPlayer: {
@@ -176,7 +177,7 @@ const {
   error: voiceError,
   toggle: toggleVoice,
   stop: stopVoice,
-} = useSpeechToText({ lang: 'es-ES', onFinal: appendFinal })
+} = useSpeechToText({ lang: LOCALE, onFinal: appendFinal })
 
 // El micrófono se rige por las mismas reglas que el textarea
 const micDisabled = computed(() => !props.isMyTurn || props.isSubmitting)
@@ -196,12 +197,12 @@ const onTextInput = (event) => {
 const voiceHint = computed(() => {
   if (!voiceError.value) return ''
   if (voiceError.value === 'not-allowed' || voiceError.value === 'service-not-allowed') {
-    return 'Activa el permiso de micrófono para dictar'
+    return tr('Activa el permiso de micrófono para dictar')
   }
   if (voiceError.value === 'network') {
-    return 'Sin conexión para el reconocimiento de voz'
+    return tr('Sin conexión para el reconocimiento de voz')
   }
-  return 'No se pudo usar el micrófono'
+  return tr('No se pudo usar el micrófono')
 })
 
 // Computed
@@ -215,45 +216,45 @@ const canSubmit = computed(() => {
 // Computed placeholder reacts to mode and gameType changes
 const placeholder = computed(() => {
   if (!props.isMyTurn) {
-    return `Esperando el turno de ${props.nextPlayerName}...`
+    return tr('Esperando el turno de {0}...', [props.nextPlayerName])
   }
 
   if (props.mode === 'narrador-activo') {
-    return '¿Cómo reacciona tu personaje al evento? (ej: "Me escondo tras el árbol y observo...")'
+    return tr('¿Cómo reacciona tu personaje al evento? (ej: "Me escondo tras el árbol y observo...")')
   }
 
   const gameType = props.gameType
 
   if (gameType === 'character') {
     const placeholders = [
-      '¿Qué hace tu personaje? (ej: "Me acerco sigilosamente al castillo...")',
-      'Describe tu acción (ej: "Levanto mi espada y cargo contra el enemigo")',
-      '¿Qué dice tu personaje? (ej: "¡Por el honor de mi reino!")',
-      'Narra tu movimiento (ej: "Exploro las ruinas en busca de tesoros")',
-      '¿Cómo reaccionas? (ej: "Me escondo detrás de una roca y observo...")'
+      tr('¿Qué hace tu personaje? (ej: "Me acerco sigilosamente al castillo...")'),
+      tr('Describe tu acción (ej: "Levanto mi espada y cargo contra el enemigo")'),
+      tr('¿Qué dice tu personaje? (ej: "¡Por el honor de mi reino!")'),
+      tr('Narra tu movimiento (ej: "Exploro las ruinas en busca de tesoros")'),
+      tr('¿Cómo reaccionas? (ej: "Me escondo detrás de una roca y observo...")')
     ]
     return placeholders[Math.floor(Math.random() * placeholders.length)]
   } else if (gameType === 'country') {
     const placeholders = [
-      '¿Qué hace tu país? (ej: "Construyo una nueva ciudad fortificada...")',
-      'Describe tu acción (ej: "Declaro guerra al reino vecino")',
-      '¿Qué política implementas? (ej: "Establezco una alianza comercial")',
-      'Narra tu movimiento (ej: "Expando mis fronteras hacia el norte")',
-      '¿Cómo gobiernas? (ej: "Invierto en tecnología militar")'
+      tr('¿Qué hace tu país? (ej: "Construyo una nueva ciudad fortificada...")'),
+      tr('Describe tu acción (ej: "Declaro guerra al reino vecino")'),
+      tr('¿Qué política implementas? (ej: "Establezco una alianza comercial")'),
+      tr('Narra tu movimiento (ej: "Expando mis fronteras hacia el norte")'),
+      tr('¿Cómo gobiernas? (ej: "Invierto en tecnología militar")')
     ]
     return placeholders[Math.floor(Math.random() * placeholders.length)]
   } else if (gameType === 'world') {
     const placeholders = [
-      '¿Qué cambia en el mundo? (ej: "Creo una nueva civilización...")',
-      'Describe tu acción (ej: "Cambio el clima de todo el continente")',
-      '¿Qué evento mundial ocurre? (ej: "Una gran guerra estalla entre naciones")',
-      'Narra tu movimiento (ej: "Formo una alianza mundial de paz")',
-      '¿Cómo evoluciona el mundo? (ej: "Una nueva era de prosperidad comienza")'
+      tr('¿Qué cambia en el mundo? (ej: "Creo una nueva civilización...")'),
+      tr('Describe tu acción (ej: "Cambio el clima de todo el continente")'),
+      tr('¿Qué evento mundial ocurre? (ej: "Una gran guerra estalla entre naciones")'),
+      tr('Narra tu movimiento (ej: "Formo una alianza mundial de paz")'),
+      tr('¿Cómo evoluciona el mundo? (ej: "Una nueva era de prosperidad comienza")')
     ]
     return placeholders[Math.floor(Math.random() * placeholders.length)]
   }
 
-  return 'Describe tu acción...'
+  return tr('Describe tu acción...')
 })
 
 // Keep getPlaceholder as a thin wrapper so the template binding stays simple
@@ -272,7 +273,7 @@ const getPlayerDisplayClass = (player) => {
 
   if (player.countryType) return player.countryType
   if (player.worldType) return player.worldType
-  return player.characterClass || 'Aventurero'
+  return trServidor(player.characterClass) || tr('Aventurero')
 }
 
 const getPlayerAvatar = (player) => {
@@ -332,7 +333,7 @@ const submitAction = async () => {
     emit('submit-action', action)
     actionText.value = ''
   } catch (error) {
-    errorMessage.value = 'Error al enviar la acción. Inténtalo de nuevo.'
+    errorMessage.value = tr('Error al enviar la acción. Inténtalo de nuevo.')
   }
 }
 

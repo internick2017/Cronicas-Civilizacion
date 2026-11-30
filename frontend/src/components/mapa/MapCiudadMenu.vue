@@ -2,6 +2,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { recursoDe, textoCosto as textoCostoEn, textoFalta } from './recursos.js'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -70,9 +71,9 @@ const falta = (costo) => textoFalta(costo, recursos.value, moneda.value)
 // Abre en lo mas urgente: sin tropa en la casilla, reclutar. Con guarnicion no
 // se puede reclutar tierra, asi que construir.
 const PESTANAS = [
-  { valor: 'construir', etiqueta: 'Construir' },
-  { valor: 'reclutar', etiqueta: 'Reclutar' },
-  { valor: 'ciudad', etiqueta: 'Ciudad' },
+  { valor: 'construir', etiqueta: tr('Construir') },
+  { valor: 'reclutar', etiqueta: tr('Reclutar') },
+  { valor: 'ciudad', etiqueta: tr('Ciudad') },
 ]
 const pestana = ref(tile.value?.ejercito ? 'construir' : 'reclutar')
 
@@ -91,10 +92,10 @@ const quedaTras = (costo) =>
     .join(' · ')
 
 const motivoEdificio = (ed) => {
-  if (yaConstruido(ed.tipo)) return 'ya construido'
-  if (ed.requiereCosta && !esCostera.value) return 'requiere mar al lado'
+  if (yaConstruido(ed.tipo)) return tr('ya construido')
+  if (ed.requiereCosta && !esCostera.value) return tr('requiere mar al lado')
   if (reglas.value.tecnologias && ed.requiereTecnologia && !misTecnologias.value.includes(ed.requiereTecnologia)) {
-    return `requiere ${nombreTecnologia(ed.requiereTecnologia)}`
+    return tr('requiere {0}', [nombreTecnologia(ed.requiereTecnologia)])
   }
   return falta(escalar(ed.costo))
 }
@@ -126,12 +127,12 @@ const movimientoReal = (u) =>
 const motivoUnidad = (u) => {
   // Un buque no ocupa la casilla de la ciudad, nace en el mar de al lado: que
   // haya guarnicion parada en la ciudad no lo bloquea (ver reglas/militar.js).
-  if (!u.naval && tile.value?.ejercito) return 'casilla ocupada'
-  if (u.requiereBarracks && !tieneBarracks.value) return 'requiere cuartel'
-  if (u.requierePuerto && !tienePuerto.value) return 'requiere puerto'
-  if (u.naval && !marAdyacente.value.some(m => !m.ejercito)) return 'sin mar libre donde botarlo'
+  if (!u.naval && tile.value?.ejercito) return tr('casilla ocupada')
+  if (u.requiereBarracks && !tieneBarracks.value) return tr('requiere cuartel')
+  if (u.requierePuerto && !tienePuerto.value) return tr('requiere puerto')
+  if (u.naval && !marAdyacente.value.some(m => !m.ejercito)) return tr('sin mar libre donde botarlo')
   if (reglas.value.tecnologias && u.requiereTecnologia && !misTecnologias.value.includes(u.requiereTecnologia)) {
-    return `requiere ${nombreTecnologia(u.requiereTecnologia)}`
+    return tr('requiere {0}', [nombreTecnologia(u.requiereTecnologia)])
   }
   return falta(costoReal(u.costo, u))
 }
@@ -175,7 +176,7 @@ const motivoCapital = computed(() => falta(costoCapital.value))
 
 <template>
   <div class="ciudad-menu">
-    <div class="pestanas" role="tablist" aria-label="Secciones de la ciudad">
+    <div class="pestanas" role="tablist" :aria-label="tr('Secciones de la ciudad')">
       <button
         v-for="p in PESTANAS"
         :key="p.valor"
@@ -188,54 +189,54 @@ const motivoCapital = computed(() => falta(costoCapital.value))
 
     <template v-if="pestana === 'ciudad'">
     <section>
-      <h4>Nombre</h4>
+      <h4>{{ tr('Nombre') }}</h4>
       <div class="fila-nombre">
         <input
           v-model="nombreNuevo"
           class="entrada-nombre"
           :maxlength="LARGO_MAXIMO_NOMBRE"
-          placeholder="Nombre de la ciudad"
+          :placeholder="tr('Nombre de la ciudad')"
           @keyup.enter="renombrar"
         >
         <button class="btn-secundario" :disabled="!puedeRenombrar" @click="renombrar">
-          <strong>Renombrar</strong>
+          <strong>{{ tr('Renombrar') }}</strong>
         </button>
       </div>
     </section>
 
     <section v-if="vidaCiudad">
-      <h4>Vida de la ciudad</h4>
+      <h4>{{ tr('Vida de la ciudad') }}</h4>
       <p class="vida-ciudad">❤️ {{ vidaCiudad }}</p>
     </section>
 
     <section v-if="capital && reglas.capital !== false">
-      <h4>Capital</h4>
+      <h4>{{ tr('Capital') }}</h4>
       <p v-if="esCapital" class="capital">
-        👑 Es tu capital: +{{ Math.round(capital.bonoProduccion * 100) }}% de producción y +{{ capital.bonoDefensa }} de defensa.
+        {{ tr('👑 Es tu capital: +{0}% de producción y +{1} de defensa.', [Math.round(capital.bonoProduccion * 100), capital.bonoDefensa]) }}
       </p>
       <button
         v-else
         class="btn-secundario"
         :disabled="motivoCapital !== null"
-        @click="pedir('Hacer capital esta ciudad', costoCapital, () => emit('hacerCapital'))"
+        @click="pedir(tr('Hacer capital esta ciudad'), costoCapital, () => emit('hacerCapital'))"
       >
-        <strong>Hacer capital ({{ textoCosto(costoCapital) }})</strong>
-        <small>Rinde +{{ Math.round(capital.bonoProduccion * 100) }}% y defiende mejor, pero no produce nada la primera ronda.</small>
+        <strong>{{ tr('Hacer capital ({0})', [textoCosto(costoCapital)]) }}</strong>
+        <small>{{ tr('Rinde +{0}% y defiende mejor, pero no produce nada la primera ronda.', [Math.round(capital.bonoProduccion * 100)]) }}</small>
         <em v-if="motivoCapital">{{ motivoCapital }}</em>
       </button>
-      <em v-if="instalandoseHasta">La capital se está instalando: vuelve a producir en la ronda {{ instalandoseHasta }}.</em>
+      <em v-if="instalandoseHasta">{{ tr('La capital se está instalando: vuelve a producir en la ronda {0}.', [instalandoseHasta]) }}</em>
     </section>
 
     <section v-if="reglas.mejorasCiudad">
-      <h4>Nivel de la ciudad</h4>
+      <h4>{{ tr('Nivel de la ciudad') }}</h4>
       <button
         class="btn-secundario"
         :disabled="motivoMejora !== null"
-        @click="pedir(`Mejorar la ciudad a nivel ${nivelActual + 1}`, costoMejora, () => emit('mejorar'))"
+        @click="pedir(tr('Mejorar la ciudad a nivel {0}', [nivelActual + 1]), costoMejora, () => emit('mejorar'))"
       >
-        <strong>Mejorar (nivel {{ nivelActual }} → {{ nivelActual + 1 }})</strong>
+        <strong>{{ tr('Mejorar (nivel {0} → {1})', [nivelActual, nivelActual + 1]) }}</strong>
         <small>{{ textoCosto(costoMejora) }}</small>
-        <small>Más defensa contra ataques.</small>
+        <small>{{ tr('Más defensa contra ataques.') }}</small>
         <em v-if="motivoMejora">{{ motivoMejora }}</em>
       </button>
     </section>
@@ -247,9 +248,9 @@ const motivoCapital = computed(() => falta(costoCapital.value))
         :key="ed.tipo"
         class="btn-secundario"
         :disabled="motivoEdificio(ed) !== null"
-        @click="pedir(`Construir: ${ed.nombre}`, escalar(ed.costo), () => emit('construir', ed.tipo))"
+        @click="pedir(tr('Construir: {0}', [ed.nombre]), escalar(ed.costo), () => emit('construir', ed.tipo))"
       >
-        <strong>{{ ed.nombre }}<span v-if="ed.maravilla"> ★ maravilla única</span></strong>
+        <strong>{{ ed.nombre }}<span v-if="ed.maravilla"> {{ ' ' + tr('★ maravilla única') }}</span></strong>
         <small>{{ textoCosto(escalar(ed.costo)) }}</small>
         <em v-if="motivoEdificio(ed)">{{ motivoEdificio(ed) }}</em>
       </button>
@@ -261,24 +262,24 @@ const motivoCapital = computed(() => falta(costoCapital.value))
         :key="u.tipo"
         class="btn-secundario"
         :disabled="motivoUnidad(u) !== null"
-        @click="pedir(`Reclutar: ${u.nombre}`, costoReal(u.costo, u), () => emit('reclutar', u.tipo))"
+        @click="pedir(tr('Reclutar: {0}', [u.nombre]), costoReal(u.costo, u), () => emit('reclutar', u.tipo))"
       >
         <strong>{{ u.nombre }}</strong>
-        <small>ATQ {{ u.ataque }} · DEF {{ u.defensa }} · MOV {{ movimientoReal(u) }}</small>
+        <small>{{ tr('ATQ {0} · DEF {1} · MOV {2}', [u.ataque, u.defensa, movimientoReal(u)]) }}</small>
         <small>{{ textoCosto(costoReal(u.costo, u)) }}</small>
-        <em v-if="conBonoCuartel(u)" class="bono-cuartel">🏛️ cuartel: -{{ Math.round(cuartel.descuentoReclutar * 100) }}%, +{{ cuartel.bonoMovimiento }} mov</em>
+        <em v-if="conBonoCuartel(u)" class="bono-cuartel">{{ tr('🏛️ cuartel: -{0}%, +{1} mov', [Math.round(cuartel.descuentoReclutar * 100), cuartel.bonoMovimiento]) }}</em>
         <em v-if="motivoUnidad(u)">{{ motivoUnidad(u) }}</em>
       </button>
     </section>
 
     <!-- Pegada abajo del dialogo: se ve sin importar hasta donde se haya bajado. -->
-    <div v-if="pendiente" class="confirmar" role="alertdialog" aria-label="Confirmar compra">
+    <div v-if="pendiente" class="confirmar" role="alertdialog" :aria-label="tr('Confirmar compra')">
       <strong>{{ pendiente.titulo }}</strong>
-      <span>Cuesta {{ textoCosto(pendiente.costo) }}</span>
-      <small>Te quedaría: {{ quedaTras(pendiente.costo) }}</small>
+      <span>{{ tr('Cuesta {0}', [textoCosto(pendiente.costo)]) }}</span>
+      <small>{{ tr('Te quedaría: {0}', [quedaTras(pendiente.costo)]) }}</small>
       <div class="confirmar-botones">
-        <button class="btn-confirmar" @click="confirmar">Sí, gastar</button>
-        <button class="btn-cancelar" @click="pendiente = null">No</button>
+        <button class="btn-confirmar" @click="confirmar">{{ tr('Sí, gastar') }}</button>
+        <button class="btn-cancelar" @click="pendiente = null">{{ tr('No') }}</button>
       </div>
     </div>
   </div>

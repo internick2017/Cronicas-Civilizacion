@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { generarMapa } from './generarMapa.js';
 import { RECURSOS, MECANICAS, MECANICAS_APAGADAS_POR_DEFECTO, PODERES_ELEGIBLES, CRITERIOS_FINALES } from './constantes.js';
 import { ReglaError } from './errores.js';
+import { IDIOMAS } from './textosMapa.js';
 
 const CONFIG_DEFAULT = {
   tamanoMapa: 20,
@@ -27,6 +28,9 @@ const CONFIG_DEFAULT = {
   // entusiasmo. Si la semilla no da dos masas de tierra jugables, la partida
   // arranca como siempre (ver generarMapa.js#posicionesIniciales).
   islas: false,
+  // En que idioma se narra la partida (el de quien la creo). La interfaz y los errores salen
+  // en el idioma de cada jugador, que no pasa por aca. Una partida vieja no lo trae: espanol.
+  idioma: 'es',
   // Cada cuantas rondas hay elecciones en las republicas (ver reglas/gobierno.js).
   rondasEntreElecciones: 8,
   // Mecanicas que se pueden apagar al crear la partida (ver reglas/modo.js). Ciencia y
@@ -104,6 +108,9 @@ export function validarConfig(cfg) {
   }
   if (typeof cfg.islas !== 'boolean') {
     throw new ReglaError('CONFIG_INVALIDA', `config.islas debe ser booleano (recibido: ${JSON.stringify(cfg.islas)})`);
+  }
+  if (!IDIOMAS.includes(cfg.idioma)) {
+    throw new ReglaError('CONFIG_INVALIDA', `config.idioma debe ser uno de: ${IDIOMAS.join(', ')} (recibido: ${JSON.stringify(cfg.idioma)})`);
   }
   validarCasillas('mecanicas', cfg.mecanicas, MECANICAS);
   validarCasillas('poderes', cfg.poderes, PODERES_ELEGIBLES);

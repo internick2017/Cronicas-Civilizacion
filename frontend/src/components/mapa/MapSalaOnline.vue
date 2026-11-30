@@ -6,6 +6,7 @@ import { ref } from 'vue'
 import { crearAnfitrion } from '../../online/anfitrion.js'
 import { conectarAAnfitrion } from '../../online/cliente.js'
 import { transporteActivo, usarTransporte } from '../../online/transporte.js'
+import { tr, trServidor } from '../../i18n/idioma.js'
 
 const emit = defineEmits(['cambio'])
 
@@ -26,7 +27,7 @@ const abrir = async (obtener) => {
     sala.value = { codigo: t.codigo, anfitrion: Boolean(t.anfitrion) }
     emit('cambio')
   } catch (err) {
-    error.value = err.mensaje || 'No se pudo abrir la sala online.'
+    error.value = trServidor(err.mensaje) || tr('No se pudo abrir la sala online.')
   } finally {
     trabajando.value = false
   }
@@ -41,42 +42,41 @@ const salir = () => {
 
 <template>
   <details class="panel plegable" :open="Boolean(sala)">
-    <summary>🌐 Online con amigos <small>{{ sala ? (sala.codigo ? `sala ${sala.codigo}` : 'sin conexión') : 'sin servidor' }}</small></summary>
+    <summary>{{ tr('🌐 Online con amigos') }} <small>{{ sala ? (sala.codigo ? tr('sala {0}', [sala.codigo]) : tr('sin conexión')) : tr('sin servidor') }}</small></summary>
 
     <div v-if="error" class="online-error" role="alert">{{ error }}</div>
 
     <template v-if="sala && !sala.codigo">
       <p class="ayuda">
-        Jugando sin conexión: tu navegador es el servidor y no hace falta internet. Si recargás o cerrás la página, la partida se pierde.
+        {{ tr('Jugando sin conexión: tu navegador es el servidor y no hace falta internet. Si recargás o cerrás la página, la partida se pierde.') }}
       </p>
-      <button class="btn-secondary" @click="salir">Volver al servidor</button>
+      <button class="btn-secondary" @click="salir">{{ tr('Volver al servidor') }}</button>
     </template>
 
     <template v-else-if="sala">
       <p class="ayuda">
         <template v-if="sala.anfitrion">
-          Sos el anfitrión. Pasales este código a tus amigos. <strong>Mientras tengas esta página abierta,
-          tu navegador es el servidor</strong>: si la cerrás, la partida termina para todos.
+          {{ tr('Sos el anfitrión. Pasales este código a tus amigos.') }} <strong>{{ tr('Mientras tengas esta página abierta, tu navegador es el servidor') }}</strong>{{ tr(': si la cerrás, la partida termina para todos.') }}
         </template>
-        <template v-else>Conectado a la sala del anfitrión. Creá o unite a una partida abajo.</template>
+        <template v-else>{{ tr('Conectado a la sala del anfitrión. Creá o unite a una partida abajo.') }}</template>
       </p>
       <p class="codigo">{{ sala.codigo }}</p>
-      <button class="btn-secondary" @click="salir">Salir de la sala online</button>
+      <button class="btn-secondary" @click="salir">{{ tr('Salir de la sala online') }}</button>
     </template>
 
     <template v-else>
       <p class="ayuda">
-        Sin servidor: uno de ustedes hospeda la partida en su navegador y los demás se conectan directo con un código.
+        {{ tr('Sin servidor: uno de ustedes hospeda la partida en su navegador y los demás se conectan directo con un código.') }}
       </p>
       <button class="btn-primary" :disabled="trabajando" :aria-busy="trabajando" @click="abrir(crearAnfitrion)">
-        {{ trabajando ? 'Abriendo…' : 'Ser el anfitrión' }}
+        {{ trabajando ? tr('Abriendo…') : tr('Ser el anfitrión') }}
       </button>
       <button class="btn-secondary" :disabled="trabajando" @click="abrir(() => crearAnfitrion({ local: true }))">
-        Jugar sin conexión
+        {{ tr('Jugar sin conexión') }}
       </button>
       <label class="field">
-        Código de la sala de tu amigo (anfitrión)
-        <input v-model="codigo" type="text" maxlength="6" placeholder="ABC123" />
+        {{ tr('Código de la sala de tu amigo (anfitrión)') }}
+        <input v-model="codigo" type="text" maxlength="6" :placeholder="tr('ABC123')" />
       </label>
       <button
         class="btn-secondary"
@@ -84,7 +84,7 @@ const salir = () => {
         :aria-busy="trabajando"
         @click="abrir(() => conectarAAnfitrion(codigo))"
       >
-        {{ trabajando ? 'Conectando…' : 'Conectarme a un amigo' }}
+        {{ trabajando ? tr('Conectando…') : tr('Conectarme a un amigo') }}
       </button>
     </template>
   </details>

@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapCiudadano.vue -->
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -10,9 +11,9 @@ const props = defineProps({
 const emit = defineEmits(['manifestarse'])
 
 const GRUPOS = [
-  { clave: 'pueblo', nombre: 'Pueblo' },
-  { clave: 'lideres', nombre: 'Líderes' },
-  { clave: 'militares', nombre: 'Militares' },
+  { clave: 'pueblo', nombre: tr('Pueblo') },
+  { clave: 'lideres', nombre: tr('Líderes') },
+  { clave: 'militares', nombre: tr('Militares') },
 ]
 
 const yo = computed(() => props.vista.jugadores.find(j => j.id === props.jugadorId))
@@ -26,7 +27,7 @@ const jugando = computed(() => props.vista.estado === 'jugando')
 
 <template>
   <div class="ciudadano">
-    <p class="intro">La máquina gobierna {{ yo?.civilizacion }}. Vos vivís acá y podés hacerte oír una vez por ronda.</p>
+    <p class="intro">{{ tr('La máquina gobierna {0}. Vos vivís acá y podés hacerte oír una vez por ronda.', [yo?.civilizacion]) }}</p>
 
     <ul class="apoyos">
       <li v-for="g in GRUPOS" :key="g.clave">
@@ -36,17 +37,17 @@ const jugando = computed(() => props.vista.estado === 'jugando')
       </li>
     </ul>
 
-    <em v-if="hayRiesgo" class="alerta">Se huele un levantamiento: un grupo está por debajo de {{ umbral }}.</em>
+    <em v-if="hayRiesgo" class="alerta">{{ tr('Se huele un levantamiento: un grupo está por debajo de {0}.', [umbral]) }}</em>
 
     <div class="botones">
       <button class="btn-apoyar" :disabled="yaSaliste || !jugando" @click="emit('manifestarse', 'apoyar')">
-        👏 Apoyar (+{{ puntos }})
+        {{ tr('👏 Apoyar (+{0})', [puntos]) }}
       </button>
       <button class="btn-protestar" :disabled="yaSaliste || !jugando" @click="emit('manifestarse', 'protestar')">
-        ✊ Protestar (-{{ puntos }})
+        {{ tr('✊ Protestar (-{0})', [puntos]) }}
       </button>
     </div>
-    <small v-if="yaSaliste">Ya saliste a la calle en esta ronda.</small>
+    <small v-if="yaSaliste">{{ tr('Ya saliste a la calle en esta ronda.') }}</small>
   </div>
 </template>
 

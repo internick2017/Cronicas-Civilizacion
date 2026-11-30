@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapCiencia.vue -->
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   constantes: { type: Object, default: null },
@@ -30,36 +31,34 @@ const disponibles = computed(() =>
       // Mismo criterio que en cultura: el motivo se muestra SIEMPRE, no solo
       // cuando falta ciencia, para que un boton gris nunca se lea como "no
       // tengo suficiente" cuando en realidad es otra cosa (no es tu turno).
-      motivo: investigada ? 'ya la tenés'
-        : !props.esTuTurno ? 'esperá tu turno'
-          : ciencia.value < costo ? `te faltan ${costo - ciencia.value} de ciencia`
+      motivo: investigada ? tr('ya la tenés')
+        : !props.esTuTurno ? tr('esperá tu turno')
+          : ciencia.value < costo ? tr('te faltan {0} de ciencia', [costo - ciencia.value])
             : null
     }
   })
 )
 
-const NOMBRE_RECURSO = { food: 'comida', gold: 'oro', wood: 'madera', stone: 'piedra', culture: 'cultura', science: 'ciencia' }
+const NOMBRE_RECURSO = { food: tr('comida'), gold: tr('oro'), wood: tr('madera'), stone: tr('piedra'), culture: tr('cultura'), science: tr('ciencia') }
 
 const efecto = (tec) => {
   const partes = []
-  if (tec.bonoAtaqueUnidades) partes.push(`+${tec.bonoAtaqueUnidades} de ataque a todas tus unidades`)
-  if (tec.bonoDefensaUnidades) partes.push(`+${tec.bonoDefensaUnidades} de defensa a todas tus unidades`)
+  if (tec.bonoAtaqueUnidades) partes.push(tr('+{0} de ataque a todas tus unidades', [tec.bonoAtaqueUnidades]))
+  if (tec.bonoDefensaUnidades) partes.push(tr('+{0} de defensa a todas tus unidades', [tec.bonoDefensaUnidades]))
   for (const [recurso, fraccion] of Object.entries(tec.produccionPorcentual || {})) {
-    partes.push(`+${Math.round(fraccion * 100)}% de ${NOMBRE_RECURSO[recurso] || recurso}`)
+    partes.push(tr('+{0}% de {1}', [Math.round(fraccion * 100), NOMBRE_RECURSO[recurso] || recurso]))
   }
-  if (tec.desbloqueaUnidad) partes.push('desbloquea una unidad nueva')
-  if (tec.desbloqueaEdificio) partes.push('desbloquea un edificio nuevo')
+  if (tec.desbloqueaUnidad) partes.push(tr('desbloquea una unidad nueva'))
+  if (tec.desbloqueaEdificio) partes.push(tr('desbloquea un edificio nuevo'))
   return partes.join(' · ')
 }
 </script>
 
 <template>
   <div class="ciencia">
-    <p class="ciencia-total">Tenés <strong>🔬 {{ ciencia }}</strong> de ciencia.</p>
+    <p class="ciencia-total">{{ tr('Tenés') }} <strong>🔬 {{ ciencia }}</strong> {{ tr('de ciencia.') }}</p>
     <p class="ciencia-nota">
-      Las tecnologías son de tu civilización, no de una ciudad: se investigan
-      una vez y valen para siempre. No hay requisitos entre ellas: comprá la
-      que quieras cuando te alcance.
+      {{ tr('Las tecnologías son de tu civilización, no de una ciudad: se investigan una vez y valen para siempre. No hay requisitos entre ellas: comprá la que quieras cuando te alcance.') }}
     </p>
 
     <button
@@ -72,7 +71,7 @@ const efecto = (tec) => {
     >
       <span class="tecnologia-titulo">
         {{ ICONO[tec.tipo] || '🔬' }} {{ tec.nombre }}
-        <small>{{ tec.investigada ? '✔ investigada' : `🔬 ${tec.costo}` }}</small>
+        <small>{{ tec.investigada ? tr('✔ investigada') : `🔬 ${tec.costo}` }}</small>
       </span>
       <small class="tecnologia-efecto">{{ efecto(tec) }}</small>
       <small class="tecnologia-desc">{{ tec.descripcion }}</small>

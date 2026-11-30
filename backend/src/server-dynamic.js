@@ -52,8 +52,8 @@ let pool, redisClient, mapGameService;
 // Ata la bisagra Gemini/narrador-local (definida en domain/mapa/narracionRonda.js)
 // al singleton real de AIService. La logica en si vive fuera de este archivo
 // para poder testearla sin los efectos secundarios de importar server-dynamic.js.
-function narrarRondaMapa(eventos, jugadores = []) {
-  return narrarRondaMapaImpl(eventos, jugadores, aiService);
+function narrarRondaMapa(eventos, jugadores = [], idioma = 'es') {
+  return narrarRondaMapaImpl(eventos, jugadores, aiService, idioma);
 }
 
 /**

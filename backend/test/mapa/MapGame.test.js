@@ -21,7 +21,7 @@ describe('crearEstado', () => {
     expect(e.config).toEqual({
       tamanoMapa: 20, altoMapa: null, maxJugadores: 4, modoTurno: 'secuencial',
       criterioFinal: 'territorio', // se sumo con las condiciones de final de partida
-      porcentajeVictoria: 60, limiteRondas: null, islas: false,
+      porcentajeVictoria: 60, limiteRondas: null, islas: false, idioma: 'es',
       rondasEntreElecciones: 8, // se sumó con el gobierno: solo lo usan las repúblicas
       mecanicas: { ciencia: true, cultura: true, armada: true, alianzas: true, moneda: true, capital: true, gobierno: true, razas: true, problemas: true, levantamientos: true, fronteras: true, niebla: true, eventos: false }, // se apagan en el lobby; todas prendidas por defecto
       poderes: Object.fromEntries(PODERES_ELEGIBLES.map(p => [p, true])), // ídem, por poder

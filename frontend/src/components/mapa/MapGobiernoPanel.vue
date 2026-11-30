@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import MapSubdivisiones from './MapSubdivisiones.vue'
 import MapProblemas from './MapProblemas.vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -11,13 +12,13 @@ const props = defineProps({
 })
 const emit = defineEmits(['proponer', 'ventajas', 'forma', 'crearSubdivision', 'renombrarSubdivision', 'asignarCiudades', 'desasignarCiudades', 'quitarSubdivision', 'elegirCabecera', 'nombrarMoneda', 'acunar', 'nombrarGobierno', 'impuestos', 'mandato', 'emergencia', 'cerrar'])
 
-const NOMBRE_GRUPO = { pueblo: 'Pueblo', lideres: 'Líderes', militares: 'Militares' }
+const NOMBRE_GRUPO = { pueblo: tr('Pueblo'), lideres: tr('Líderes'), militares: tr('Militares') }
 const QUIEN_APRUEBA = {
-  jugador: 'decidís vos',
-  militares: 'hay que convencer a los militares',
-  pueblo: 'hay que convencer a la mitad del pueblo',
-  lideres: 'hay que convencer a la mitad de los líderes',
-  mixto: 'pesan el pueblo (50%) y los líderes (50%)'
+  jugador: tr('decidís vos'),
+  militares: tr('hay que convencer a los militares'),
+  pueblo: tr('hay que convencer a la mitad del pueblo'),
+  lideres: tr('hay que convencer a la mitad de los líderes'),
+  mixto: tr('pesan el pueblo (50%) y los líderes (50%)')
 }
 
 const yo = computed(() => props.vista.jugadores.find(j => j.id === props.jugadorId))
@@ -51,7 +52,7 @@ const enPeligro = computed(
 
 // --- Gobierno combinable: una pieza por eje (Forma, Sistema, Regimen) o ninguna.
 // Las piezas que se contradicen no se pueden elegir juntas (el servidor tambien lo valida).
-const NOMBRE_EJE = { forma: 'Forma de jefatura', sistema: 'Sistema', regimen: 'Régimen' }
+const NOMBRE_EJE = { forma: tr('Forma de jefatura'), sistema: tr('Sistema'), regimen: tr('Régimen') }
 const ejes = computed(() => Object.entries(props.constantes.ejesGobierno || {}).map(([eje, piezas]) => ({
   eje, nombre: NOMBRE_EJE[eje] || eje, piezas
 })))
@@ -74,7 +75,7 @@ const choca = (pieza, eje) => piezasElegidas.value.some(
 const contradiccion = computed(() => {
   const p = piezasElegidas.value
   const par = incompatibles.value.find(([a, b]) => p.includes(a) && p.includes(b))
-  return par ? `${nombreGobierno(par[0])} y ${nombreGobierno(par[1])} se contradicen` : null
+  return par ? tr('{0} y {1} se contradicen', [nombreGobierno(par[0]), nombreGobierno(par[1])]) : null
 })
 const nombreElegido = computed(() => piezasElegidas.value.map(nombreGobierno).join(' + '))
 const esElActual = computed(() => claveElegida.value === (yo.value?.gobierno || ''))
@@ -87,7 +88,7 @@ const electoradoElegido = computed(() => {
   return 'jugador'
 })
 
-const NOMBRE_RECURSO = { food: 'comida', gold: 'oro', wood: 'madera', stone: 'piedra', science: 'ciencia', culture: 'cultura' }
+const NOMBRE_RECURSO = { food: tr('comida'), gold: tr('oro'), wood: tr('madera'), stone: tr('piedra'), science: tr('ciencia'), culture: tr('cultura') }
 const sumarPorPieza = (tabla) => piezasElegidas.value.reduce((acc, p) => {
   for (const [k, v] of Object.entries(tabla?.[p] || {})) acc[k] = (acc[k] ?? 0) + v
   return acc
@@ -98,13 +99,13 @@ const efectosElegido = computed(() => {
   if (piezasElegidas.value.some(p => p.startsWith('republica_'))) {
     bonos.todo = (bonos.todo ?? 0) + (props.constantes.bonoProduccionRepublica || 0)
   }
-  const partes = Object.entries(bonos).map(([r, f]) => `+${Math.round(f * 100)}% de ${r === 'todo' ? 'todo' : NOMBRE_RECURSO[r] || r}`)
+  const partes = Object.entries(bonos).map(([r, f]) => tr('+{0}% de {1}', [Math.round(f * 100), r === 'todo' ? tr('todo') : NOMBRE_RECURSO[r] || r]))
   const respeto = Object.entries(sumarPorPieza(props.constantes.respetoGobierno))
     .filter(([, n]) => n !== 0)
-    .map(([g, n]) => `${n > 0 ? '+' : ''}${n} respeto de ${NOMBRE_GRUPO[g].toLowerCase()}`)
+    .map(([g, n]) => tr('{0}{1} respeto de {2}', [n > 0 ? '+' : '', n, NOMBRE_GRUPO[g].toLowerCase()]))
   const poderes = [...new Set(piezasElegidas.value.flatMap(p => poderesSeparadosDe(p)))]
-    .map(p => `${nombrePoder(p)} independiente`)
-  return [...partes, ...respeto, ...poderes].join(', ') || 'Sin bonos.'
+    .map(p => tr('{0} independiente', [nombrePoder(p)]))
+  return [...partes, ...respeto, ...poderes].join(', ') || tr('Sin bonos.')
 })
 
 // --- Separacion de poderes: el Ejecutivo siempre es tuyo; los otros diez son
@@ -131,12 +132,12 @@ const emergenciaActiva = computed(() => (yo.value?.emergenciaHasta ?? -1) >= pro
 const costoEmergencia = computed(() =>
   -(tengoPoder('emergencia') ? reglasEmergencia.value.apoyoPuebloRegulada : reglasEmergencia.value.apoyoPueblo))
 const motivoEmergencia = computed(() => {
-  if (!enPoder.value) return 'perdiste el poder'
-  if (tengoPoder('tribunicio')) return 'el Tribuno la veta'
-  if (estadoDePoder('emergencia') === 'no existe') return 'tu gobierno no tiene este poder'
-  if (emergenciaActiva.value) return `dura hasta la ronda ${yo.value.emergenciaHasta}`
+  if (!enPoder.value) return tr('perdiste el poder')
+  if (tengoPoder('tribunicio')) return tr('el Tribuno la veta')
+  if (estadoDePoder('emergencia') === 'no existe') return tr('tu gobierno no tiene este poder')
+  if (emergenciaActiva.value) return tr('dura hasta la ronda {0}', [yo.value.emergenciaHasta])
   const bloqueada = yo.value?.emergenciaBloqueadaHasta ?? 0
-  return bloqueada > props.vista.turno ? `podés volver a declararla en la ronda ${bloqueada}` : null
+  return bloqueada > props.vista.turno ? tr('podés volver a declararla en la ronda {0}', [bloqueada]) : null
 })
 const umbralExpulsionActual = computed(() => {
   const base = props.constantes.umbralesGobierno?.expulsion ?? 25
@@ -148,15 +149,15 @@ const oroOfrecido = ref(0)
 const oroVentajas = ref(10)
 
 const motivoProponer = computed(() => {
-  if (!enPoder.value) return 'perdiste el poder'
-  if (enEnfriamiento.value) return `podés volver a proponer en el turno ${bloqueadoHasta.value}`
-  if (oroOfrecido.value > oroDisponible.value) return 'sin oro suficiente'
+  if (!enPoder.value) return tr('perdiste el poder')
+  if (enEnfriamiento.value) return tr('podés volver a proponer en el turno {0}', [bloqueadoHasta.value])
+  if (oroOfrecido.value > oroDisponible.value) return tr('sin oro suficiente')
   return null
 })
 // Con un poder de Control independiente no se compran votos.
 const puedeComprarVotos = computed(() => hayVotacion.value && !tengoPoder('control'))
 const motivoVentajas = computed(() =>
-  (oroVentajas.value > oroDisponible.value ? 'sin oro suficiente' : null)
+  (oroVentajas.value > oroDisponible.value ? tr('sin oro suficiente') : null)
 )
 
 // --- Nombre propio, impuestos y mandato ---
@@ -166,15 +167,15 @@ const nombreGobiernoNuevo = ref(yo.value?.nombreGobierno ?? '')
 // Vacio vuelve al nombre del tipo de gobierno.
 const nombrarGobierno = () => emit('nombrarGobierno', nombreGobiernoNuevo.value.trim())
 
-const NIVELES_IMPUESTOS = { bajos: 'Bajos', normales: 'Normales', altos: 'Altos' }
+const NIVELES_IMPUESTOS = { bajos: tr('Bajos'), normales: tr('Normales'), altos: tr('Altos') }
 const impuestos = computed(() => props.constantes.impuestos || {})
 const impuestoVetado = (nivel) => nivel === 'altos' && tengoPoder('tribunicio')
 const efectoImpuestos = (nivel) => {
-  if (impuestoVetado(nivel)) return 'vetados por el Tribuno'
+  if (impuestoVetado(nivel)) return tr('vetados por el Tribuno')
   const { oro = 0, apoyoPueblo = 0 } = impuestos.value[nivel] || {}
-  if (!oro && !apoyoPueblo) return 'sin efecto'
+  if (!oro && !apoyoPueblo) return tr('sin efecto')
   const signo = (n) => (n > 0 ? `+${n}` : `${n}`)
-  return `${signo(Math.round(oro * 100))}% de oro, ${signo(apoyoPueblo)} de apoyo del pueblo por ronda`
+  return tr('{0}% de oro, {1} de apoyo del pueblo por ronda', [signo(Math.round(oro * 100)), signo(apoyoPueblo)])
 }
 
 const esRepublica = computed(() => perfil.value.republica === true)
@@ -188,7 +189,7 @@ const mandatoNuevo = ref(yo.value?.mandato ?? 8)
 const motivoMandato = computed(() => {
   const r = Number(mandatoNuevo.value)
   if (!Number.isInteger(r) || r < limitesMandato.value.min || r > limitesMandato.value.max) {
-    return `de ${limitesMandato.value.min} a ${limitesMandato.value.max} rondas`
+    return tr('de {0} a {1} rondas', [limitesMandato.value.min, limitesMandato.value.max])
   }
   return null
 })
@@ -215,9 +216,9 @@ const inflacionTras = computed(() => Math.round(
   (inflacionAcunada.value + (Number(oroAcunar.value) || 0) * (acunacion.value?.puntosPorOro ?? 0)) * 100) / 100)
 const motivoAcunar = computed(() => {
   const oro = Number(oroAcunar.value)
-  if (!Number.isInteger(oro) || oro < 1) return 'elegí cuánto oro acuñar'
-  if (oro > quedaAcunar.value) return `esta ronda podés acuñar hasta ${quedaAcunar.value}`
-  if (inflacionTras.value > (acunacion.value?.techo ?? 100) + 1e-9) return 'pasaría el techo de inflación'
+  if (!Number.isInteger(oro) || oro < 1) return tr('elegí cuánto oro acuñar')
+  if (oro > quedaAcunar.value) return tr('esta ronda podés acuñar hasta {0}', [quedaAcunar.value])
+  if (inflacionTras.value > (acunacion.value?.techo ?? 100) + 1e-9) return tr('pasaría el techo de inflación')
   return null
 })
 const acunar = () => {
@@ -237,7 +238,7 @@ const ventajas = (grupo) => {
 <template>
   <div v-if="yo" class="gobierno-panel">
     <section v-if="hayGobierno">
-      <h4>Gobierno actual</h4>
+      <h4>{{ tr('Gobierno actual') }}</h4>
       <p class="actual">{{ nombreDelGobierno }}</p>
       <small v-if="yo.nombreGobierno">{{ nombreCompuesto(yo.gobierno) }}</small>
       <div class="fila-botones">
@@ -245,39 +246,38 @@ const ventajas = (grupo) => {
           v-model="nombreGobiernoNuevo"
           class="entrada-oro ancha-media"
           :maxlength="largoNombreGobierno"
-          placeholder="Nombre propio (vacío: el del tipo)"
+          :placeholder="tr('Nombre propio (vacío: el del tipo)')"
           @keyup.enter="nombrarGobierno"
         >
-        <button class="btn-secundario" @click="nombrarGobierno"><strong>Nombrar</strong></button>
+        <button class="btn-secundario" @click="nombrarGobierno"><strong>{{ tr('Nombrar') }}</strong></button>
       </div>
-      <small>Para cambiarlo: {{ QUIEN_APRUEBA[electoradoActual] }}.</small>
+      <small>{{ tr('Para cambiarlo: {0}.', [QUIEN_APRUEBA[electoradoActual]]) }}</small>
       <em v-if="!enPoder" class="alerta">
-        Perdiste el poder: la máquina juega tus turnos. Podés dar ventajas para ganar apoyo y recuperarlo.
+        {{ tr('Perdiste el poder: la máquina juega tus turnos. Podés dar ventajas para ganar apoyo y recuperarlo.') }}
       </em>
       <em v-else-if="riesgoLevantamiento" class="alerta">
-        {{ grupoDescontento[0] === 'pueblo' ? 'Riesgo de revolución' : 'Riesgo de golpe de Estado' }}:
-        apoyo de {{ grupoDescontento[1] }} en {{ NOMBRE_GRUPO[grupoDescontento[0]] }}. Dales ventajas antes de que se alcen.
+        {{ tr('{0}: apoyo de {1} en {2}. Dales ventajas antes de que se alcen.', [grupoDescontento[0] === 'pueblo' ? tr('Riesgo de revolución') : tr('Riesgo de golpe de Estado'), grupoDescontento[1], NOMBRE_GRUPO[grupoDescontento[0]]]) }}
       </em>
       <em v-else-if="enPeligro" class="alerta">
-        {{ NOMBRE_GRUPO[grupoQueExpulsa] }} te miran raro: si el apoyo baja de {{ umbralExpulsionActual }} te echan.
+        {{ tr('{0} te miran raro: si el apoyo baja de {1} te echan.', [NOMBRE_GRUPO[grupoQueExpulsa], umbralExpulsionActual]) }}
       </em>
       <em v-if="enEnfriamiento && enPoder" class="aviso">
-        Tu último pedido fue rechazado. Podés volver a proponer en el turno {{ bloqueadoHasta }}.
+        {{ tr('Tu último pedido fue rechazado. Podés volver a proponer en el turno {0}.', [bloqueadoHasta]) }}
       </em>
     </section>
 
     <section v-if="hayGobierno && poderesDelGobierno.length">
-      <h4>Poderes</h4>
-      <small>Mantener las instituciones cuesta {{ costoInstituciones }}% de oro.</small>
+      <h4>{{ tr('Poderes') }}</h4>
+      <small>{{ tr('Mantener las instituciones cuesta {0}% de oro.', [costoInstituciones]) }}</small>
       <details v-for="p in poderesDelGobierno" :key="p.clave" class="poder">
         <summary>
           <span>{{ p.nombre }}</span>
-          <small :class="{ independiente: p.estado === 'independiente' }">{{ p.estado }}</small>
+          <small :class="{ independiente: p.estado === 'independiente' }">{{ tr(p.estado) }}</small>
         </summary>
         <small>{{ p.funcion }}</small>
-        <small v-if="p.estado === 'no existe'">Tu gobierno no tiene este poder.</small>
+        <small v-if="p.estado === 'no existe'">{{ tr('Tu gobierno no tiene este poder.') }}</small>
         <small v-else-if="p.estado === 'concentrado'">
-          Lo ejercés vos, sin bono ni costo. {{ p.concentrado }}
+          {{ tr('Lo ejercés vos, sin bono ni costo. {0}', [p.concentrado]) }}
         </small>
         <template v-else>
           <small class="gana">{{ p.gana }}</small>
@@ -287,20 +287,18 @@ const ventajas = (grupo) => {
     </section>
 
     <section v-if="hayGobierno && enLaPartida('emergencia')">
-      <h4>Estado de excepción</h4>
+      <h4>{{ tr('Estado de excepción') }}</h4>
       <small>
-        {{ reglasEmergencia.rondas }} rondas con -{{ Math.round((reglasEmergencia.descuentoReclutar ?? 0) * 100) }}% al
-        reclutar y +{{ Math.round((reglasEmergencia.defensaCiudad ?? 0) * 100) }}% de defensa en tus ciudades.
-        {{ tengoPoder('emergencia') ? 'Regulado por ley: no te protege del cargo.' : 'Sin controles: nadie te saca del cargo salvo un levantamiento.' }}
+        {{ tr('{0} rondas con -{1}% al reclutar y +{2}% de defensa en tus ciudades. {3}', [reglasEmergencia.rondas, Math.round((reglasEmergencia.descuentoReclutar ?? 0) * 100), Math.round((reglasEmergencia.defensaCiudad ?? 0) * 100), tengoPoder('emergencia') ? tr('Regulado por ley: no te protege del cargo.') : tr('Sin controles: nadie te saca del cargo salvo un levantamiento.')]) }}
       </small>
       <button class="btn-secundario" :disabled="motivoEmergencia !== null" @click="emit('emergencia')">
-        <strong>Declarar</strong><small>Cuesta {{ costoEmergencia }} de apoyo del pueblo</small>
+        <strong>{{ tr('Declarar') }}</strong><small>{{ tr('Cuesta {0} de apoyo del pueblo', [costoEmergencia]) }}</small>
       </button>
       <em v-if="motivoEmergencia">{{ motivoEmergencia }}</em>
     </section>
 
     <section v-if="hayGobierno">
-      <h4>Apoyo</h4>
+      <h4>{{ tr('Apoyo') }}</h4>
       <div v-for="g in grupos" :key="g" class="barra-fila">
         <span>{{ NOMBRE_GRUPO[g] }}</span>
         <div class="barra"><div class="barra-llena" :style="{ width: (yo.apoyo?.[g] ?? 0) + '%' }" /></div>
@@ -309,8 +307,8 @@ const ventajas = (grupo) => {
     </section>
 
     <section v-if="hayGobierno">
-      <h4>Conquistar apoyo (dar ventajas)</h4>
-      <small>Cada {{ oroPorPunto }} de oro suben 1 punto el apoyo de un grupo. Se queda.</small>
+      <h4>{{ tr('Conquistar apoyo (dar ventajas)') }}</h4>
+      <small>{{ tr('Cada {0} de oro suben 1 punto el apoyo de un grupo. Se queda.', [oroPorPunto]) }}</small>
       <input v-model.number="oroVentajas" class="entrada-oro" type="number" min="5" step="5">
       <div class="fila-botones">
         <button
@@ -327,26 +325,26 @@ const ventajas = (grupo) => {
     </section>
 
     <section v-if="hayGobierno">
-      <h4>Proponer otro gobierno</h4>
-      <small v-if="hayVotacion && !puedeComprarVotos">El poder de Control no deja comprar votos: se vota sin oro.</small>
+      <h4>{{ tr('Proponer otro gobierno') }}</h4>
+      <small v-if="hayVotacion && !puedeComprarVotos">{{ tr('El poder de Control no deja comprar votos: se vota sin oro.') }}</small>
       <template v-else-if="hayVotacion">
-        <small>Oro para comprar votos (se pierde aunque la votación falle): tenés {{ oroDisponible }}.</small>
+        <small>{{ tr('Oro para comprar votos (se pierde aunque la votación falle): tenés {0}.', [oroDisponible]) }}</small>
         <input v-model.number="oroOfrecido" class="entrada-oro" type="number" min="0" step="5">
       </template>
-      <small v-else>Decidís vos: no hay votación ni oro que ofrecer.</small>
-      <small>Un gobierno combina una pieza de cada eje; las que se contradicen no se pueden juntar.</small>
+      <small v-else>{{ tr('Decidís vos: no hay votación ni oro que ofrecer.') }}</small>
+      <small>{{ tr('Un gobierno combina una pieza de cada eje; las que se contradicen no se pueden juntar.') }}</small>
       <label v-for="e in ejes" :key="e.eje" class="eje-gobierno">
         <span>{{ e.nombre }}</span>
         <select v-model="elegidas[e.eje]" class="selector-gobierno">
-          <option value="">Ninguna</option>
+          <option value="">{{ tr('Ninguna') }}</option>
           <option v-for="p in e.piezas" :key="p" :value="p" :disabled="choca(p, e.eje)">
-            {{ nombreGobierno(p) }}{{ choca(p, e.eje) ? ' (se contradice)' : '' }}
+            {{ nombreGobierno(p) }}{{ choca(p, e.eje) ? tr(' (se contradice)') : '' }}
           </option>
         </select>
       </label>
       <div v-if="piezasElegidas.length" class="detalle-gobierno">
         <strong>{{ nombreElegido }}</strong>
-        <small>Para cambiarlo después: {{ QUIEN_APRUEBA[electoradoElegido] }}.</small>
+        <small>{{ tr('Para cambiarlo después: {0}.', [QUIEN_APRUEBA[electoradoElegido]]) }}</small>
         <small>{{ efectosElegido }}</small>
       </div>
       <button
@@ -354,15 +352,15 @@ const ventajas = (grupo) => {
         :disabled="motivoProponer !== null || !piezasElegidas.length || esElActual || contradiccion !== null"
         @click="proponer(claveElegida)"
       >
-        <strong>Proponer {{ nombreElegido }}</strong>
+        <strong>{{ tr('Proponer {0}', [nombreElegido]) }}</strong>
       </button>
       <em v-if="contradiccion">{{ contradiccion }}</em>
-      <em v-else-if="esElActual && piezasElegidas.length">es tu gobierno actual</em>
+      <em v-else-if="esElActual && piezasElegidas.length">{{ tr('es tu gobierno actual') }}</em>
       <em v-if="motivoProponer">{{ motivoProponer }}</em>
     </section>
 
     <section v-if="hayGobierno && Object.keys(impuestos).length">
-      <h4>Impuestos</h4>
+      <h4>{{ tr('Impuestos') }}</h4>
       <div class="fila-botones">
         <button
           v-for="(etiqueta, nivel) in NIVELES_IMPUESTOS"
@@ -378,8 +376,8 @@ const ventajas = (grupo) => {
     </section>
 
     <section v-if="hayGobierno && esRepublica">
-      <h4>Mandato</h4>
-      <small>Hay elecciones cada {{ yo.mandato }} rondas.</small>
+      <h4>{{ tr('Mandato') }}</h4>
+      <small>{{ tr('Hay elecciones cada {0} rondas.', [yo.mandato]) }}</small>
       <div class="fila-botones">
         <input
           v-model.number="mandatoNuevo"
@@ -389,31 +387,30 @@ const ventajas = (grupo) => {
           :max="limitesMandato.max"
         >
         <button class="btn-secundario" :disabled="!enPoder || motivoMandato !== null" @click="fijarMandato">
-          <strong>Fijar mandato</strong>
+          <strong>{{ tr('Fijar mandato') }}</strong>
         </button>
       </div>
       <em v-if="motivoMandato">{{ motivoMandato }}</em>
     </section>
 
     <section v-if="vista.reglas?.moneda !== false">
-      <h4>Moneda</h4>
+      <h4>{{ tr('Moneda') }}</h4>
       <div class="fila-botones">
-        <input v-model="nombreMoneda" class="entrada-oro ancha-media" :maxlength="reglasMoneda.largoNombre" placeholder="Nombre">
-        <input v-model="simboloMoneda" class="entrada-oro corta" placeholder="Símbolo" @keyup.enter="nombrarMoneda">
+        <input v-model="nombreMoneda" class="entrada-oro ancha-media" :maxlength="reglasMoneda.largoNombre" :placeholder="tr('Nombre')">
+        <input v-model="simboloMoneda" class="entrada-oro corta" :placeholder="tr('Símbolo')" @keyup.enter="nombrarMoneda">
         <button class="btn-secundario" :disabled="!puedeNombrarMoneda" @click="nombrarMoneda">
-          <strong>Nombrar</strong>
+          <strong>{{ tr('Nombrar') }}</strong>
         </button>
       </div>
       <template v-if="acunacion">
         <small>
-          Acuñar da oro al instante pero encarece todo lo que comprás: cada {{ Math.round(1 / acunacion.puntosPorOro) }}
-          de oro suman 1% a los costos. Baja {{ acunacion.bajadaPorRonda }} puntos por ronda.
+          {{ tr('Acuñar da oro al instante pero encarece todo lo que comprás: cada {0} de oro suman 1% a los costos. Baja {1} puntos por ronda.', [Math.round(1 / acunacion.puntosPorOro), acunacion.bajadaPorRonda]) }}
         </small>
-        <p class="actual">Inflación por acuñar: {{ inflacionAcunada }}%</p>
+        <p class="actual">{{ tr('Inflación por acuñar: {0}%', [inflacionAcunada]) }}</p>
         <div class="fila-botones">
           <input v-model.number="oroAcunar" class="entrada-oro" type="number" min="1" :max="quedaAcunar">
           <button class="btn-secundario" :disabled="motivoAcunar !== null" @click="acunar">
-            <strong>Acuñar</strong><small>Quedaría en {{ inflacionTras }}%</small>
+            <strong>{{ tr('Acuñar') }}</strong><small>{{ tr('Quedaría en {0}%', [inflacionTras]) }}</small>
           </button>
         </div>
         <em v-if="motivoAcunar">{{ motivoAcunar }}</em>
@@ -421,7 +418,7 @@ const ventajas = (grupo) => {
     </section>
 
     <section v-if="hayGobierno">
-      <h4>Forma de Estado</h4>
+      <h4>{{ tr('Forma de Estado') }}</h4>
       <div class="fila-botones">
         <button
           class="btn-secundario"
@@ -429,7 +426,7 @@ const ventajas = (grupo) => {
           :disabled="!enPoder || yo.formaEstado === 'unitario'"
           @click="emit('forma', 'unitario')"
         >
-          <strong>Unitario</strong><small>Mandás vos en cada ciudad.</small>
+          <strong>{{ tr('Unitario') }}</strong><small>{{ tr('Mandás vos en cada ciudad.') }}</small>
         </button>
         <button
           class="btn-secundario"
@@ -437,18 +434,18 @@ const ventajas = (grupo) => {
           :disabled="!enPoder || yo.formaEstado === 'federal'"
           @click="emit('forma', 'federal')"
         >
-          <strong>Federal</strong><small>Las subdivisiones se administran solas.</small>
+          <strong>{{ tr('Federal') }}</strong><small>{{ tr('Las subdivisiones se administran solas.') }}</small>
         </button>
       </div>
     </section>
 
     <section v-if="hayGobierno && yo.formaEstado === 'federal' && vista.reglas?.problemas !== false">
-      <h4>Problemas sociales</h4>
+      <h4>{{ tr('Problemas sociales') }}</h4>
       <MapProblemas :vista="vista" :jugador-id="jugadorId" :constantes="constantes" />
     </section>
 
     <section v-if="hayGobierno && yo.formaEstado === 'federal'">
-      <h4>Subdivisiones</h4>
+      <h4>{{ tr('Subdivisiones') }}</h4>
       <MapSubdivisiones
         :vista="vista"
         :jugador-id="jugadorId"

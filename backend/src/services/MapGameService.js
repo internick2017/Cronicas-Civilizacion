@@ -3,6 +3,7 @@ import { crearEstado } from '../domain/mapa/MapGame.js';
 import { aplicar } from '../domain/mapa/aplicar.js';
 import { crearRng } from '../domain/mapa/rng.js';
 import { ReglaError } from '../domain/mapa/errores.js';
+import { textosMapa, TEXTOS_MAPA } from '../domain/mapa/textosMapa.js';
 import { estaViva } from '../domain/mapa/salas.js';
 import { unirse as unirseRegla, iniciar as iniciarRegla, sumarMaquina } from '../domain/mapa/reglas/partida.js';
 import {
@@ -41,12 +42,11 @@ const ALFABETO_CODIGO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 // frontend con crypto.randomUUID()/un fallback propio). El primero conserva el
 // id y el nombre de cuando solo podia haber uno.
 const ID_BOT = 'bot-ia';
-const NOMBRE_BOT = 'La Máquina';
 const idBot = (i) => (i === 0 ? ID_BOT : `${ID_BOT}-${i + 1}`);
-const nombreBot = (i) => (i === 0 ? NOMBRE_BOT : `${NOMBRE_BOT} ${i + 1}`);
+// El nombre y la civilizacion van en el idioma de la partida.
+const nombreBot = (i, idioma) => (i === 0 ? textosMapa(idioma).maquina : `${textosMapa(idioma).maquina} ${i + 1}`);
 // Una civilizacion por bot, sin repetir: tiene que haber al menos BOTS_MAXIMOS.
-const CIVILIZACIONES_BOT = ['Autómatas', 'El Enjambre', 'La Colmena', 'Los Engranajes', 'Los Relojeros', 'La Forja'];
-const BOTS_MAXIMOS = CIVILIZACIONES_BOT.length;
+const BOTS_MAXIMOS = TEXTOS_MAPA.es.civilizacionesBot.length;
 const JUGADORES_MAXIMOS = 8; // el tope de config.maxJugadores (ver MapGame.js)
 const LUGARES_PARA_PERSONAS = 4; // el maxJugadores por defecto (ver MapGame.js)
 
@@ -342,10 +342,11 @@ export class MapGameService {
     let indice = 0;
     while (usados.has(idBot(indice))) indice++;
     const enUso = new Set(estado.jugadores.map(j => j.civilizacion));
-    const civilizacion = mezclar(CIVILIZACIONES_BOT).find(c => !enUso.has(c)) ?? `${NOMBRE_BOT} ${indice + 1}`;
+    const { idioma } = estado.config;
+    const civilizacion = mezclar(textosMapa(idioma).civilizacionesBot).find(c => !enUso.has(c)) ?? `${textosMapa(idioma).maquina} ${indice + 1}`;
     const razas = Object.keys(RAZAS);
     return {
-      id: idBot(indice), nombre: nombreBot(indice), civilizacion,
+      id: idBot(indice), nombre: nombreBot(indice, idioma), civilizacion,
       raza: razas[crypto.randomInt(razas.length)],
       dificultadIA: DIFICULTADES_IA.includes(dificultadIA)
         ? dificultadIA
@@ -387,14 +388,14 @@ export class MapGameService {
     // Una partida guardada antes de que hubiera varios bots no trae cantidadBots.
     const cantidadBots = estado.config.cantidadBots ?? (estado.config.contraIA ? 1 : 0);
     if (cantidadBots > 0 && estado.jugadores.length === 1) {
-      const civilizaciones = mezclar(CIVILIZACIONES_BOT);
+      const civilizaciones = mezclar(textosMapa(estado.config.idioma).civilizacionesBot);
       const razasDisponibles = Object.keys(RAZAS);
       for (let i = 0; i < cantidadBots; i++) {
         // Cada bot recibe una raza al azar, como su civilizacion: sin ella
         // jugaria sin bonos contra un humano que si los tiene.
         const razaBot = razasDisponibles[crypto.randomInt(razasDisponibles.length)];
         const eventosBot = unirseRegla(estado, {
-          id: idBot(i), nombre: nombreBot(i), civilizacion: civilizaciones[i], raza: razaBot, esBot: true,
+          id: idBot(i), nombre: nombreBot(i, estado.config.idioma), civilizacion: civilizaciones[i], raza: razaBot, esBot: true,
           dificultadIA: estado.config.dificultadIA ?? DIFICULTAD_IA_DEFAULT,
         });
         aplicar(estado, eventosBot);
@@ -528,7 +529,7 @@ export class MapGameService {
       // mismo lugar que un fallo de narracion y nunca rompe la partida.
       Promise.resolve(this.repo.eventosDeRonda(estado.id, turnoRonda))
         // El texto de la crónica lo ven TODOS los jugadores: los eventos privados no entran.
-        .then(eventosRonda => this.narrador(eventosRonda.filter(e => !EVENTOS_PRIVADOS_DE_GOBIERNO.has(e.tipo)), estado.jugadores))
+        .then(eventosRonda => this.narrador(eventosRonda.filter(e => !EVENTOS_PRIVADOS_DE_GOBIERNO.has(e.tipo)), estado.jugadores, estado.config.idioma))
         .then(async (narrativa) => {
           if (!narrativa) return;
           await this.repo.guardarNarrativa(estado.id, turnoRonda, narrativa);

@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapDialogo.vue -->
 <script setup>
 import { nextTick, ref, watch, onUnmounted } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   titulo: { type: String, default: '' },
@@ -39,10 +40,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
            a varias pantallas de distancia, y en un celular no hay tecla Escape. -->
       <div class="cabecera">
         <h3>{{ titulo }}</h3>
-        <button class="cerrar-x" aria-label="Cerrar" title="Cerrar" @click="$emit('cerrar')">✕</button>
+        <button class="cerrar-x" :aria-label="tr('Cerrar')" :title="tr('Cerrar')" @click="$emit('cerrar')">✕</button>
       </div>
       <slot />
-      <button class="btn-secundario cerrar" @click="$emit('cerrar')">Cancelar</button>
+      <button class="btn-secundario cerrar" @click="$emit('cerrar')">{{ tr('Cancelar') }}</button>
     </div>
   </div>
 </template>

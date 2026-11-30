@@ -5,24 +5,27 @@
 // HTTP y el server de Socket.io al nivel del modulo), lo que impide
 // importarlo limpiamente desde un test.
 import { narrarRonda, nombreDe, resumirTerritorio } from './narradorLocal.js';
+import { textosMapa } from './textosMapa.js';
 
 // Los jugadores van por NOMBRE, nunca por id. Metiendo e.jugadorId crudo, la IA
 // escribia el identificador interno tal cual en la cronica: "los ejercitos del
 // bot-ia se movieron como sombras furtivas" (visto jugando). Un id es un dato de
 // la maquina, no un personaje de la historia.
-function resumirEventos(eventos, jugadores) {
+function resumirEventos(eventos, jugadores, idioma) {
+  const t = textosMapa(idioma).prompt;
+  const quienEs = (id) => nombreDe(jugadores, id, idioma);
   // Los cambios de territorio se resumen aparte y agregados, con la MISMA
   // funcion que usa el narrador local. Enumerarlos uno por uno llenaba el
   // prompt de decenas de lineas identicas (un ejercito reclama una casilla por
   // paso) y aun asi la IA no podia decir a quien se las quitaron, porque el
   // dato no viajaba en el evento.
   const territorio = resumirTerritorio(eventos).map(c => c.duenoAnterior
-    ? `${nombreDe(jugadores, c.jugadorId)} le quito ${c.casillas} casillas a ${nombreDe(jugadores, c.duenoAnterior)}`
-    : `${nombreDe(jugadores, c.jugadorId)} ocupo ${c.casillas} casillas sin dueño`);
+    ? t.quito(quienEs(c.jugadorId), c.casillas, quienEs(c.duenoAnterior))
+    : t.ocupo(quienEs(c.jugadorId), c.casillas));
 
   const resto = eventos
     .filter(e => e.tipo !== 'TerritorioReclamado' && e.tipo !== 'TerritorioAnexado')
-    .map(e => `${e.tipo}${e.jugadorId ? ` (${nombreDe(jugadores, e.jugadorId)})` : ''}`);
+    .map(e => `${e.tipo}${e.jugadorId ? ` (${quienEs(e.jugadorId)})` : ''}`);
 
   return [...resto, ...territorio].join(', ');
 }
@@ -38,14 +41,14 @@ function resumirEventos(eventos, jugadores) {
  * AIService.js directamente) para poder inyectar un doble en los tests sin
  * pegarle a la API real de Gemini.
  */
-export async function narrarRondaMapa(eventos, jugadores = [], servicioIA) {
-  const prompt = `Resumi en un parrafo breve, en prosa narrativa, lo que paso en esta ronda de una partida de estrategia por turnos. Eventos: ${resumirEventos(eventos, jugadores)}`;
+export async function narrarRondaMapa(eventos, jugadores = [], servicioIA, idioma = 'es') {
+  const prompt = textosMapa(idioma).prompt.pedido(resumirEventos(eventos, jugadores, idioma));
   try {
-    const conIa = await servicioIA.generateStoryNarrative(prompt, { mode: 'mapa' });
+    const conIa = await servicioIA.generateStoryNarrative(prompt, { mode: 'mapa', language: idioma });
     if (conIa) return conIa;
   } catch {
     // sin conexion o sin cuota: cae al narrador local
   }
   // Sin GEMINI_API_KEY el modo mapa igual narra. Una sola voz por ronda.
-  return narrarRonda(eventos, jugadores);
+  return narrarRonda(eventos, jugadores, idioma);
 }

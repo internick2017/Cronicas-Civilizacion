@@ -48,7 +48,7 @@ export class StorySession {
    */
   addPlayer(playerData) {
     if (this.players.length >= this.maxPlayers) {
-      throw new Error('Session is full');
+      throw new Error('La sala está llena');
     }
 
     const player = {
@@ -91,7 +91,7 @@ export class StorySession {
   addPlayerAction(playerId, actionText) {
     const player = this.players.find(p => p.id === playerId);
     if (!player) {
-      throw new Error('Player not found');
+      throw new Error('No perteneces a esta sesión');
     }
 
     const entry = {

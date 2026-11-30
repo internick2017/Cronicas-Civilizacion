@@ -3,6 +3,7 @@
      con niebla de guerra solo llega la fila propia. -->
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -19,17 +20,17 @@ const hayRanking = computed(() => filas.value.length > 1)
 
 <template>
   <details v-if="filas.length" class="clasificacion">
-    <summary>📊 Poder</summary>
+    <summary>{{ tr('📊 Poder') }}</summary>
     <table>
       <thead>
         <tr>
           <th v-if="hayRanking">#</th>
-          <th>País</th>
-          <th title="Economía + infraestructura + territorio">Poder</th>
-          <th title="Lo que produce por ronda">Eco</th>
-          <th title="Edificios + nivel de las ciudades">Infra</th>
-          <th title="Casillas de tierra">Terr</th>
-          <th title="(economía + infraestructura) / territorio">Efic</th>
+          <th>{{ tr('País') }}</th>
+          <th :title="tr('Economía + infraestructura + territorio')">{{ tr('Poder') }}</th>
+          <th :title="tr('Lo que produce por ronda')">{{ tr('Eco') }}</th>
+          <th :title="tr('Edificios + nivel de las ciudades')">{{ tr('Infra') }}</th>
+          <th :title="tr('Casillas de tierra')">{{ tr('Terr') }}</th>
+          <th :title="tr('(economía + infraestructura) / territorio')">{{ tr('Efic') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -44,7 +45,7 @@ const hayRanking = computed(() => filas.value.length > 1)
         </tr>
       </tbody>
     </table>
-    <p v-if="!hayRanking" class="nota">Con niebla de guerra no ves los números de los rivales.</p>
+    <p v-if="!hayRanking" class="nota">{{ tr('Con niebla de guerra no ves los números de los rivales.') }}</p>
   </details>
 </template>
 

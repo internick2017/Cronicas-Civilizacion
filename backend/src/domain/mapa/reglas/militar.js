@@ -1,7 +1,7 @@
 import { escalarCosto, multiplicadorCostos } from './efectosProblemas.js';
 import { enEmergencia } from './poderes.js';
 import { tileEn, jugadorPorId, puedePagar } from '../MapGame.js';
-import { UNIDADES, CUARTEL, EFECTOS_PODERES, esNaval } from '../constantes.js';
+import { UNIDADES, CUARTEL, EFECTOS_PODERES, TECNOLOGIAS, esNaval } from '../constantes.js';
 import { ReglaError } from '../errores.js';
 import { validarTurno, evento, marAdyacente } from './comun.js';
 import { tieneTecnologiaRequerida } from './tecnologia.js';
@@ -29,7 +29,7 @@ export function reclutar(estado, jugadorId, { x, y, unidad }) {
   if (!definicion) throw new ReglaError('UNIDAD_DESCONOCIDA', `Unidad desconocida: ${unidad}`);
   if (unidad === 'warship') exigirMecanica(estado, 'armada', 'buques de guerra');
   if (definicion.requiereBarracks && !tile.ciudad.edificios.includes('barracks')) {
-    throw new ReglaError('REQUIERE_BARRACKS', 'Esa unidad requiere barracks en la ciudad');
+    throw new ReglaError('REQUIERE_BARRACKS', 'Esa unidad requiere un cuartel en la ciudad');
   }
 
   // --- Donde nace la unidad ------------------------------------------------
@@ -56,7 +56,7 @@ export function reclutar(estado, jugadorId, { x, y, unidad }) {
 
   const jugador = jugadorPorId(estado, jugadorId);
   if (!tieneTecnologiaRequerida(estado, jugador, definicion.requiereTecnologia)) {
-    throw new ReglaError('REQUIERE_TECNOLOGIA', `Esa unidad requiere la tecnología: ${definicion.requiereTecnologia}`);
+    throw new ReglaError('REQUIERE_TECNOLOGIA', `Esa unidad requiere la tecnología: ${TECNOLOGIAS[definicion.requiereTecnologia].nombre}`);
   }
 
   // Un cuartel entrena mejor: lo reclutado ahi sale mas barato y con mas

@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapVictory.vue -->
 <script setup>
 import { computed, ref } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -10,12 +11,12 @@ defineEmits(['salir'])
 
 // vista.ganador es { jugadorId, tipoVictoria, turno } o null (nadie quedo en pie).
 const NOMBRE_VICTORIA = {
-  dominacion: 'dominación',
-  ultimo_en_pie: 'ser el último en pie',
-  limite_rondas: 'tener más territorio al llegar al límite de rondas',
-  limite_rondas_economia: 'tener la mejor economía al llegar al límite de rondas',
-  limite_rondas_fortificaciones: 'tener las mejores fortificaciones al llegar al límite de rondas',
-  sin_humanos: 'quedar con más territorio cuando no quedó ningún jugador humano'
+  dominacion: tr('dominación'),
+  ultimo_en_pie: tr('ser el último en pie'),
+  limite_rondas: tr('tener más territorio al llegar al límite de rondas'),
+  limite_rondas_economia: tr('tener la mejor economía al llegar al límite de rondas'),
+  limite_rondas_fortificaciones: tr('tener las mejores fortificaciones al llegar al límite de rondas'),
+  sin_humanos: tr('quedar con más territorio cuando no quedó ningún jugador humano')
 }
 
 const ganador = computed(() =>
@@ -32,7 +33,7 @@ const nombresGanadores = computed(() =>
 const gane = computed(() => ganadores.value.includes(props.jugadorId))
 const motivoVictoria = computed(() => {
   const tipo = props.vista.ganador?.tipoVictoria
-  return NOMBRE_VICTORIA[tipo] || tipo || 'una victoria decisiva'
+  return NOMBRE_VICTORIA[tipo] || tipo || tr('una victoria decisiva')
 })
 
 // Relato de toda la partida (lo arma el dominio al terminar); se puede copiar para guardarlo.
@@ -51,35 +52,35 @@ async function copiarCronica() {
 <template>
   <div class="victoria-overlay">
     <div class="victoria">
-      <h2 v-if="gane">Victoria</h2>
-      <h2 v-else-if="ganador">Derrota</h2>
-      <h2 v-else>Partida terminada</h2>
+      <h2 v-if="gane">{{ tr('Victoria') }}</h2>
+      <h2 v-else-if="ganador">{{ tr('Derrota') }}</h2>
+      <h2 v-else>{{ tr('Partida terminada') }}</h2>
 
       <p v-if="ganador" class="detalle">
-        <template v-if="ganadores.length > 1">La alianza de <strong>{{ nombresGanadores }}</strong> se impuso</template>
-        <template v-else><strong>{{ ganador.nombre }}</strong> se impuso</template>
-        por {{ motivoVictoria }}.
+        <template v-if="ganadores.length > 1">{{ tr('La alianza de') }} <strong>{{ nombresGanadores }}</strong> {{ tr('se impuso') }}</template>
+        <template v-else><strong>{{ ganador.nombre }}</strong> {{ tr('se impuso') }}</template>
+        {{ tr('por {0}.', [motivoVictoria]) }}
       </p>
-      <p v-else class="detalle">Nadie quedó en pie.</p>
+      <p v-else class="detalle">{{ tr('Nadie quedó en pie.') }}</p>
 
       <ul class="jugadores">
         <li v-for="j in vista.jugadores" :key="j.id">
           {{ j.nombre }}
-          <span v-if="!j.activo" class="eliminado">eliminado</span>
-          <span v-if="ganadores.includes(j.id)" class="corona">ganador</span>
+          <span v-if="!j.activo" class="eliminado">{{ tr('eliminado') }}</span>
+          <span v-if="ganadores.includes(j.id)" class="corona">{{ tr('ganador') }}</span>
         </li>
       </ul>
 
       <section v-if="cronica.length" class="cronica">
-        <h3>Crónica de la partida</h3>
+        <h3>{{ tr('Crónica de la partida') }}</h3>
         <div v-for="c in cronica" :key="c.titulo" class="capitulo">
           <h4>{{ c.titulo }}</h4>
           <p>{{ c.texto }}</p>
         </div>
-        <button class="btn-copiar" @click="copiarCronica">{{ copiado ? 'Copiada' : 'Copiar crónica' }}</button>
+        <button class="btn-copiar" @click="copiarCronica">{{ copiado ? tr('Copiada') : tr('Copiar crónica') }}</button>
       </section>
 
-      <button class="btn-primary" @click="$emit('salir')">Volver al inicio</button>
+      <button class="btn-primary" @click="$emit('salir')">{{ tr('Volver al inicio') }}</button>
     </div>
   </div>
 </template>

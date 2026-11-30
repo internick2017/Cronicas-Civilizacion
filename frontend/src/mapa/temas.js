@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { TINTE_TERRENO } from './sprites.js'
 import './temas.css'
+import { tr } from '../i18n/idioma.js'
 
 // Apariencias del modo mapa. Cada jugador elige la suya y queda en su dispositivo:
 // no cambia reglas ni lo que ven los demas. Los colores de interfaz viven en
@@ -11,16 +12,16 @@ import './temas.css'
 export const TEMAS = [
   {
     id: 'mando',
-    nombre: 'Sala de mando',
+    nombre: tr('Sala de mando'),
     icono: '🛰️',
-    descripcion: 'Azul petróleo y ámbar. Oscuro y técnico.',
+    descripcion: tr('Azul petróleo y ámbar. Oscuro y técnico.'),
     mapa: { fondo: 0x0a141c, niebla: [0x16242e, 0x22333f], costa: 0x0d2b45, ribera: 0x2e6b7a, tintes: TINTE_TERRENO },
   },
   {
     id: 'campana',
-    nombre: 'Mesa de campaña',
+    nombre: tr('Mesa de campaña'),
     icono: '📜',
-    descripcion: 'Pergamino, tinta y serif. Como un mapa antiguo.',
+    descripcion: tr('Pergamino, tinta y serif. Como un mapa antiguo.'),
     mapa: {
       fondo: 0xd9c9a3,
       niebla: [0xb8a67f, 0xc9b892],
@@ -34,9 +35,9 @@ export const TEMAS = [
   },
   {
     id: 'mesa',
-    nombre: 'Juego de mesa',
+    nombre: tr('Juego de mesa'),
     icono: '🎲',
-    descripcion: 'Colores vivos y formas redondas. Para jugar en familia.',
+    descripcion: tr('Colores vivos y formas redondas. Para jugar en familia.'),
     mapa: {
       // Gris lila y no azul: lo no descubierto, en celeste, se leia como agua.
       fondo: 0xc6c2cf,

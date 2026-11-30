@@ -38,7 +38,7 @@ router.post('/sessions', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'Title is required',
-        message: 'Please provide a title for the story session'
+        message: 'Falta el título de la historia'
       });
     }
 
@@ -104,7 +104,7 @@ router.get('/sessions/:sessionId', async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Session not found',
-        message: 'The requested story session does not exist'
+        message: 'Sesión no encontrada'
       });
     }
 
@@ -137,7 +137,7 @@ router.post('/sessions/:sessionId/join', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'Name is required',
-        message: 'Please provide your name to join the session'
+        message: 'Falta tu nombre'
       });
     }
 
@@ -224,7 +224,7 @@ router.post('/sessions/:sessionId/action', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'Action is required',
-        message: 'Please describe what you want to do'
+        message: 'La acción no puede estar vacía'
       });
     }
 
@@ -232,7 +232,7 @@ router.post('/sessions/:sessionId/action', async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'Action too long',
-        message: 'Please keep your action description under 280 characters'
+        message: 'La acción supera los 280 caracteres'
       });
     }
 
@@ -251,7 +251,7 @@ router.post('/sessions/:sessionId/action', async (req, res) => {
       return res.status(500).json({
         success: false,
         error: 'ai_narration_failed',
-        message: 'La IA no pudo narrar la ronda. La acción quedó guardada — reintenta la narración.',
+        message: 'La IA no pudo narrar la ronda. La acción quedó guardada: reintenta la narración.',
       });
     }
     console.error('Error submitting action:', error);
@@ -418,7 +418,7 @@ router.post('/sessions/:sessionId/skip-turn', async (req, res) => {
     res.json({
       success: true,
       data: result,
-      message: result.roundComplete ? 'Turno saltado — ronda completada' : 'Turno saltado'
+      message: result.roundComplete ? 'Turno saltado, ronda completada' : 'Turno saltado'
     });
   } catch (error) {
     console.error('Error skipping turn:', error);
@@ -445,7 +445,7 @@ router.post('/sessions/:sessionId/close-round', async (req, res) => {
       return res.status(500).json({
         success: false,
         error: 'ai_narration_failed',
-        message: 'La IA no pudo narrar la ronda. Las acciones quedaron guardadas — reintenta la narración.',
+        message: 'La IA no pudo narrar la ronda. Las acciones quedaron guardadas: reintenta la narración.',
       });
     }
     console.error('Error closing round:', error);

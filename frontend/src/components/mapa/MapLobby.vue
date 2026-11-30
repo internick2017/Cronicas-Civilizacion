@@ -7,6 +7,7 @@ import MapTamano from './MapTamano.vue'
 import MapTema from './MapTema.vue'
 import MapSalaOnline from './MapSalaOnline.vue'
 import { TEMAS, tema } from '../../mapa/temas.js'
+import { idioma, tr } from '../../i18n/idioma.js'
 
 const emit = defineEmits(['partida-unida'])
 
@@ -17,9 +18,9 @@ const nombrePartida = ref('')
 // Las tres formas de entrar. Solo se ve una: antes eran paneles apilados y
 // "Jugar contra la maquina" quedaba a tres pantallas de scroll.
 const MODOS = [
-  { valor: 'solo', etiqueta: '🤖 Jugar solo' },
-  { valor: 'crear', etiqueta: '👥 Crear partida' },
-  { valor: 'unirse', etiqueta: '🔑 Unirse' },
+  { valor: 'solo', etiqueta: tr('🤖 Jugar solo') },
+  { valor: 'crear', etiqueta: tr('👥 Crear partida') },
+  { valor: 'unirse', etiqueta: tr('🔑 Unirse') },
 ]
 const modo = ref('solo')
 
@@ -39,9 +40,9 @@ const altoMapa = ref(20)
 const limitesTamano = ref({ min: 10, max: 60 })
 const limiteRondas = ref(null)
 const CRITERIOS = [
-  { valor: 'territorio', etiqueta: 'Más territorio' },
-  { valor: 'economia', etiqueta: 'Mejor economía' },
-  { valor: 'fortificaciones', etiqueta: 'Mejores fortificaciones' },
+  { valor: 'territorio', etiqueta: tr('Más territorio') },
+  { valor: 'economia', etiqueta: tr('Mejor economía') },
+  { valor: 'fortificaciones', etiqueta: tr('Mejores fortificaciones') },
 ]
 const criterioFinal = ref('territorio')
 // Casilla "Sin limite": mientras esta tildada limiteRondas vale null; al destildarla
@@ -71,13 +72,13 @@ const listaPoderes = ref([])
 const resumenMecanicas = computed(() => {
   const valores = Object.values(mecanicas.value)
   const prendidas = valores.filter(Boolean).length
-  return prendidas === valores.length ? 'todas' : `${prendidas} de ${valores.length}`
+  return prendidas === valores.length ? tr('todas') : tr('{0} de {1}##cuenta', [prendidas, valores.length])
 })
 
 // Por defecto todos juegan a la vez; "por turnos" queda para quien lo prefiera.
 const MODOS_TURNO = [
-  { valor: 'simultaneo', etiqueta: 'Todos a la vez' },
-  { valor: 'secuencial', etiqueta: 'De a uno' },
+  { valor: 'simultaneo', etiqueta: tr('Todos a la vez') },
+  { valor: 'secuencial', etiqueta: tr('De a uno') },
 ]
 const modoTurno = ref('simultaneo')
 
@@ -106,7 +107,7 @@ const partidasActivas = ref([])
 const cargando = ref(false)
 const error = ref('')
 // La espera puede durar veinte segundos: el boton tiene que decir que esta pasando algo.
-const rotulo = (texto) => (cargando.value ? 'Preparando el mundo…' : texto)
+const rotulo = (texto) => (cargando.value ? tr('Preparando el mundo…') : texto)
 
 // Se leen del backend (no se hardcodean acá) para no duplicar ni las
 // dificultades disponibles ni sus descripciones: si el balance cambia, esta
@@ -131,14 +132,14 @@ const razas = ref([])
 const raza = ref(null)
 const resumenPerfil = computed(() => {
   const elegida = razas.value.find(r => r.tipo === raza.value)
-  const cargo = esJefeEstado.value && esJefeGobierno.value ? 'Estado y Gobierno'
-    : esJefeEstado.value ? 'Estado'
-      : esJefeGobierno.value ? 'Gobierno' : 'ciudadano'
+  const cargo = esJefeEstado.value && esJefeGobierno.value ? tr('Estado y Gobierno')
+    : esJefeEstado.value ? tr('Estado')
+      : esJefeGobierno.value ? tr('Gobierno') : tr('ciudadano')
   return [elegida && `${elegida.icono} ${elegida.nombre}`, cargo].filter(Boolean).join(' · ')
 })
 
 const NOMBRE_RECURSO = {
-  food: 'comida', gold: 'oro', wood: 'madera', stone: 'piedra', science: 'ciencia', culture: 'cultura'
+  food: tr('comida'), gold: tr('oro'), wood: tr('madera'), stone: tr('piedra'), science: tr('ciencia'), culture: tr('cultura')
 }
 const signo = (n) => (n > 0 ? `+${n}` : `${n}`)
 
@@ -149,10 +150,10 @@ const efectosDe = (r) => {
   for (const [recurso, fraccion] of Object.entries(r.produccionPorcentual ?? {})) {
     efectos.push({ texto: `${signo(Math.round(fraccion * 100))}% ${NOMBRE_RECURSO[recurso] ?? recurso}`, bueno: fraccion > 0 })
   }
-  if (r.bonoAtaqueUnidades) efectos.push({ texto: `${signo(r.bonoAtaqueUnidades)} ataque`, bueno: r.bonoAtaqueUnidades > 0 })
-  if (r.bonoDefensaUnidades) efectos.push({ texto: `${signo(r.bonoDefensaUnidades)} defensa de tropas`, bueno: r.bonoDefensaUnidades > 0 })
-  if (r.bonoDefensaCiudad) efectos.push({ texto: `${signo(Math.round(r.bonoDefensaCiudad * 100))}% defensa de ciudades`, bueno: r.bonoDefensaCiudad > 0 })
-  if (r.visionExtra) efectos.push({ texto: `${signo(r.visionExtra)} visión`, bueno: r.visionExtra > 0 })
+  if (r.bonoAtaqueUnidades) efectos.push({ texto: tr('{0} ataque', [signo(r.bonoAtaqueUnidades)]), bueno: r.bonoAtaqueUnidades > 0 })
+  if (r.bonoDefensaUnidades) efectos.push({ texto: tr('{0} defensa de tropas', [signo(r.bonoDefensaUnidades)]), bueno: r.bonoDefensaUnidades > 0 })
+  if (r.bonoDefensaCiudad) efectos.push({ texto: tr('{0}% defensa de ciudades', [signo(Math.round(r.bonoDefensaCiudad * 100))]), bueno: r.bonoDefensaCiudad > 0 })
+  if (r.visionExtra) efectos.push({ texto: tr('{0} visión', [signo(r.visionExtra)]), bueno: r.visionExtra > 0 })
   return efectos.sort((a, b) => Number(b.bueno) - Number(a.bueno))
 }
 
@@ -192,7 +193,7 @@ const unirseAPartida = async (idOCodigo, codigoConocido = null) => {
 
 const crear = async () => {
   if (!nombrePartida.value || !nombreJugador.value) {
-    error.value = 'Completá el nombre de la partida y tu nombre.'
+    error.value = tr('Completá el nombre de la partida y tu nombre.')
     return
   }
   error.value = ''
@@ -202,12 +203,12 @@ const crear = async () => {
       nombre: nombrePartida.value,
       bots: botsConGente.value,
       dificultadIA: dificultadIA.value,
-      config: configElegida(),
+      config: { ...configElegida(), idioma },
     })
     salaDeEspera.value = await unirseAPartida(id, codigo)
     await cargarPartidas()
   } catch (err) {
-    error.value = err.mensaje || 'No se pudo crear la partida.'
+    error.value = err.mensaje || tr('No se pudo crear la partida.')
   } finally {
     cargando.value = false
   }
@@ -219,24 +220,24 @@ const crear = async () => {
 // nadie ni un boton "iniciar" esperando a alguien que nunca va a llegar.
 const jugarContraIA = async () => {
   if (!nombreJugador.value) {
-    error.value = 'Ingresá tu nombre antes de jugar.'
+    error.value = tr('Ingresá tu nombre antes de jugar.')
     return
   }
   error.value = ''
   cargando.value = true
   try {
     const { id, codigo } = await crearPartida({
-      nombre: nombrePartida.value || 'Partida en solitario',
+      nombre: nombrePartida.value || tr('Partida en solitario'),
       contraIA: true,
       bots: botsSolo.value,
       dificultadIA: dificultadIA.value,
-      config: configElegida(),
+      config: { ...configElegida(), idioma },
     })
     const sesion = await unirseAPartida(id, codigo)
     await iniciar(id)
     emit('partida-unida', sesion)
   } catch (err) {
-    error.value = err.mensaje || 'No se pudo iniciar la partida contra la máquina.'
+    error.value = err.mensaje || tr('No se pudo iniciar la partida contra la máquina.')
   } finally {
     cargando.value = false
   }
@@ -249,7 +250,7 @@ const iniciarPartida = async () => {
     await iniciar(salaDeEspera.value.id)
     emit('partida-unida', salaDeEspera.value)
   } catch (err) {
-    error.value = err.mensaje || 'No se pudo iniciar la partida.'
+    error.value = err.mensaje || tr('No se pudo iniciar la partida.')
   } finally {
     cargando.value = false
   }
@@ -257,7 +258,7 @@ const iniciarPartida = async () => {
 
 const unirseConCodigo = async (codigo) => {
   if (!nombreJugador.value) {
-    error.value = 'Ingresá tu nombre antes de unirte.'
+    error.value = tr('Ingresá tu nombre antes de unirte.')
     return
   }
   error.value = ''
@@ -265,7 +266,7 @@ const unirseConCodigo = async (codigo) => {
   try {
     emit('partida-unida', await unirseAPartida(codigo, codigo))
   } catch (err) {
-    error.value = err.mensaje || 'No se pudo unir a la partida.'
+    error.value = err.mensaje || tr('No se pudo unir a la partida.')
   } finally {
     cargando.value = false
   }
@@ -311,32 +312,32 @@ onMounted(async () => {
 
 <template>
   <div class="map-lobby">
-    <h1>🗺️ Modo mapa</h1>
+    <h1>{{ tr('🗺️ Modo mapa') }}</h1>
 
     <div v-if="error" class="lobby-error" role="alert">{{ error }}</div>
 
     <!-- Sala de espera: ya creo la partida, espera a los demas antes de iniciar -->
     <section v-if="salaDeEspera" class="panel">
-      <h2>Partida creada</h2>
-      <p class="ayuda">Pasales este código para que se unan:</p>
+      <h2>{{ tr('Partida creada') }}</h2>
+      <p class="ayuda">{{ tr('Pasales este código para que se unan:') }}</p>
       <p class="codigo">{{ salaDeEspera.codigo }}</p>
       <p class="ayuda">
-        Cuando estén todos adentro, iniciá la partida. El mapa recién se descubre al iniciar.
+        {{ tr('Cuando estén todos adentro, iniciá la partida. El mapa recién se descubre al iniciar.') }}
       </p>
       <button class="btn-primary" :disabled="cargando" :aria-busy="cargando" @click="iniciarPartida">
-        {{ rotulo('Iniciar partida') }}
+        {{ rotulo(tr('Iniciar partida')) }}
       </button>
     </section>
 
     <template v-else>
       <label class="field campo-nombre">
-        Tu nombre / civilización
-        <input v-model="nombreJugador" type="text" placeholder="Incas" />
+        {{ tr('Tu nombre / civilización') }}
+        <input v-model="nombreJugador" type="text" :placeholder="tr('Incas')" />
       </label>
 
       <MapSalaOnline @cambio="alCambiarSala" />
 
-      <div class="modos" role="tablist" aria-label="Cómo querés jugar">
+      <div class="modos" role="tablist" :aria-label="tr('Cómo querés jugar')">
         <button
           v-for="m in MODOS"
           :key="m.valor"
@@ -348,35 +349,35 @@ onMounted(async () => {
       </div>
 
       <details class="panel plegable">
-        <summary>Apariencia <small>{{ TEMAS.find(t => t.id === tema).nombre }}</small></summary>
+        <summary>{{ tr('Apariencia') }} <small>{{ TEMAS.find(t => t.id === tema).nombre }}</small></summary>
         <MapTema />
       </details>
 
       <details class="panel plegable">
-        <summary>Tu raza y cargo <small>{{ resumenPerfil }}</small></summary>
-        <h3 class="titulo-mecanicas">Tu cargo</h3>
+        <summary>{{ tr('Tu raza y cargo') }} <small>{{ resumenPerfil }}</small></summary>
+        <h3 class="titulo-mecanicas">{{ tr('Tu cargo') }}</h3>
         <div class="cargo-lista">
           <label class="cargo-opcion" :class="{ elegida: esJefeEstado }">
             <input v-model="esJefeEstado" type="checkbox" />
-            <span class="raza-nombre">🌐 Jefe de Estado</span>
-            <small>Llevás las relaciones con otros países: guerra, ejércitos y alianzas.</small>
+            <span class="raza-nombre">{{ tr('🌐 Jefe de Estado') }}</span>
+            <small>{{ tr('Llevás las relaciones con otros países: guerra, ejércitos y alianzas.') }}</small>
           </label>
           <label class="cargo-opcion" :class="{ elegida: esJefeGobierno }">
             <input v-model="esJefeGobierno" type="checkbox" />
-            <span class="raza-nombre">🏛️ Jefe de Gobierno</span>
-            <small>Llevás lo interno: ciudades, edificios, ciencia, cultura, gobierno y moneda.</small>
+            <span class="raza-nombre">{{ tr('🏛️ Jefe de Gobierno') }}</span>
+            <small>{{ tr('Llevás lo interno: ciudades, edificios, ciencia, cultura, gobierno y moneda.') }}</small>
           </label>
         </div>
         <small v-if="!esJefeEstado && !esJefeGobierno" class="cargo-nota">
-          🧑 Ciudadano: la máquina gobierna tu país y los turnos pasan solos. Vos salís a apoyar o a protestar.
+          {{ tr('🧑 Ciudadano: la máquina gobierna tu país y los turnos pasan solos. Vos salís a apoyar o a protestar.') }}
         </small>
-        <small v-else class="cargo-nota">Lo que no asumas lo lleva la máquina por vos al terminar tu turno.</small>
+        <small v-else class="cargo-nota">{{ tr('Lo que no asumas lo lleva la máquina por vos al terminar tu turno.') }}</small>
 
         <!-- La raza vale para las tres formas de entrar (solo, crear, unirse). Cada
              una gana algo y paga algo: por eso se muestran las dos cosas. -->
         <template v-if="razas.length && (modo === 'unirse' || mecanicas.razas)">
-          <h3 class="titulo-mecanicas">Tu raza</h3>
-          <div class="raza-lista" role="radiogroup" aria-label="Raza">
+          <h3 class="titulo-mecanicas">{{ tr('Tu raza') }}</h3>
+          <div class="raza-lista" role="radiogroup" :aria-label="tr('Raza')">
             <label
               v-for="r in razas"
               :key="r.tipo"
@@ -401,15 +402,15 @@ onMounted(async () => {
       <!-- Un solo estado para los dos caminos (Jugar solo y Crear partida). Al
            unirse manda la partida ajena, asi que ahi no se ofrece. -->
       <details v-if="modo !== 'unirse'" class="panel plegable">
-        <summary>Mapa y mecánicas <small>{{ tamanoMapa }}×{{ rectangular ? altoMapa : tamanoMapa }}, {{ resumenMecanicas }}</small></summary>
-        <h3 class="titulo-mecanicas">Tamaño del mapa</h3>
+        <summary>{{ tr('Mapa y mecánicas') }} <small>{{ tamanoMapa }}×{{ rectangular ? altoMapa : tamanoMapa }}, {{ resumenMecanicas }}</small></summary>
+        <h3 class="titulo-mecanicas">{{ tr('Tamaño del mapa') }}</h3>
         <MapTamano
           v-model="tamanoMapa" :min="limitesTamano.min" :max="limitesTamano.max"
           :lado="rectangular ? 'ancho' : null" :otro="rectangular ? altoMapa : null"
         />
         <label class="field field-check">
           <input v-model="rectangular" type="checkbox" />
-          <span>Mapa rectangular (ancho y alto distintos)</span>
+          <span>{{ tr('Mapa rectangular (ancho y alto distintos)') }}</span>
         </label>
         <MapTamano
           v-if="rectangular"
@@ -417,7 +418,7 @@ onMounted(async () => {
           lado="alto" :otro="tamanoMapa"
         />
         <label class="field">
-          Dominación para ganar (% del mundo, {{ limitesPorcentaje.min }} a {{ limitesPorcentaje.max }})
+          {{ tr('Dominación para ganar (% del mundo, {0} a {1})', [limitesPorcentaje.min, limitesPorcentaje.max]) }}
           <input
             type="number" inputmode="numeric" :min="limitesPorcentaje.min" :max="limitesPorcentaje.max"
             :value="porcentajeVictoria"
@@ -425,14 +426,14 @@ onMounted(async () => {
           />
         </label>
         <p v-if="porcentajeVictoria >= 90" class="ayuda-config">
-          Con un porcentaje tan alto la partida puede no terminar nunca: conviene poner un límite de rondas.
+          {{ tr('Con un porcentaje tan alto la partida puede no terminar nunca: conviene poner un límite de rondas.') }}
         </p>
         <label class="field field-check">
           <input v-model="sinLimite" type="checkbox" />
-          <span>Sin límite de rondas</span>
+          <span>{{ tr('Sin límite de rondas') }}</span>
         </label>
         <label v-if="!sinLimite" class="field">
-          Rondas exactas ({{ limitesRondas.min }} a {{ limitesRondas.max }})
+          {{ tr('Rondas exactas ({0} a {1})', [limitesRondas.min, limitesRondas.max]) }}
           <input
             type="number" inputmode="numeric" :min="limitesRondas.min" :max="limitesRondas.max"
             :value="limiteRondas"
@@ -440,37 +441,35 @@ onMounted(async () => {
           />
         </label>
         <label v-if="!sinLimite" class="field">
-          Al llegar al límite gana quien tenga
+          {{ tr('Al llegar al límite gana quien tenga') }}
           <select v-model="criterioFinal">
             <option v-for="c in CRITERIOS" :key="c.valor" :value="c.valor">{{ c.etiqueta }}</option>
           </select>
         </label>
         <p class="ayuda-config">
-          Sin límite de rondas la partida solo termina por dominación o siendo el último en pie.
+          {{ tr('Sin límite de rondas la partida solo termina por dominación o siendo el último en pie.') }}
         </p>
         <label class="field field-check">
           <input v-model="islas" type="checkbox" />
-          <span>Mapa de islas</span>
+          <span>{{ tr('Mapa de islas') }}</span>
         </label>
         <p class="ayuda-config">
-          La mitad del mundo es mar y cada uno empieza en una isla distinta. Para
-          tocar al rival hay que construir un puerto y cruzar en transporte. Si la
-          semilla no da dos islas grandes, la partida arranca como una normal.
+          {{ tr('La mitad del mundo es mar y cada uno empieza en una isla distinta. Para tocar al rival hay que construir un puerto y cruzar en transporte. Si la semilla no da dos islas grandes, la partida arranca como una normal.') }}
         </p>
-        <h3 class="titulo-mecanicas">Mecánicas</h3>
+        <h3 class="titulo-mecanicas">{{ tr('Mecánicas') }}</h3>
         <MapMecanicas v-model="mecanicas" v-model:poderes="poderes" :lista-poderes="listaPoderes" />
       </details>
 
       <section v-if="modo === 'solo'" class="panel panel-ia">
-        <p class="ayuda">Sin esperar a nadie: la máquina controla a tus rivales.</p>
+        <p class="ayuda">{{ tr('Sin esperar a nadie: la máquina controla a tus rivales.') }}</p>
         <label class="field">
-          Rivales
+          {{ tr('Rivales') }}
           <select v-model.number="botsSolo">
-            <option v-for="n in BOTS_SOLO" :key="n" :value="n">{{ n === 1 ? '1 máquina' : `${n} máquinas` }}</option>
+            <option v-for="n in BOTS_SOLO" :key="n" :value="n">{{ n === 1 ? tr('1 máquina') : tr('{0} máquinas', [n]) }}</option>
           </select>
         </label>
 
-        <div v-if="dificultadesIA.length" class="dificultad-lista" role="radiogroup" aria-label="Dificultad">
+        <div v-if="dificultadesIA.length" class="dificultad-lista" role="radiogroup" :aria-label="tr('Dificultad')">
           <label
             v-for="d in dificultadesIA"
             :key="d.tipo"
@@ -484,50 +483,49 @@ onMounted(async () => {
         </div>
 
         <button class="btn-primary" :disabled="cargando" :aria-busy="cargando" @click="jugarContraIA">
-          {{ rotulo('Jugar contra la máquina') }}
+          {{ rotulo(tr('Jugar contra la máquina')) }}
         </button>
       </section>
 
       <section v-if="modo === 'crear'" class="panel">
         <label class="field">
-          Nombre de la partida
-          <input v-model="nombrePartida" type="text" placeholder="Mi partida" />
+          {{ tr('Nombre de la partida') }}
+          <input v-model="nombrePartida" type="text" :placeholder="tr('Mi partida')" />
         </label>
         <label class="field">
-          Máquinas
+          {{ tr('Máquinas') }}
           <select v-model.number="botsConGente">
             <option v-for="n in BOTS_CON_GENTE" :key="n" :value="n">
-              {{ n === 0 ? 'Ninguna (solo personas)' : n === 1 ? '1 máquina' : `${n} máquinas` }}
+              {{ n === 0 ? tr('Ninguna (solo personas)') : n === 1 ? tr('1 máquina') : tr('{0} máquinas', [n]) }}
             </option>
           </select>
         </label>
         <label v-if="botsConGente > 0 && dificultadesIA.length" class="field">
-          Dificultad de las máquinas
+          {{ tr('Dificultad de las máquinas') }}
           <select v-model="dificultadIA">
             <option v-for="d in dificultadesIA" :key="d.tipo" :value="d.tipo">{{ d.nombre }}</option>
           </select>
         </label>
         <p class="ayuda-config">
-          Las máquinas juegan como un jugador más, junto con las personas que se unan con el código.
+          {{ tr('Las máquinas juegan como un jugador más, junto con las personas que se unan con el código.') }}
         </p>
         <label class="field">
-          Turnos
+          {{ tr('Turnos') }}
           <select v-model="modoTurno">
             <option v-for="m in MODOS_TURNO" :key="m.valor" :value="m.valor">{{ m.etiqueta }}</option>
           </select>
         </label>
         <p class="ayuda-config">
-          Todos a la vez: cada uno mueve cuando quiere y la ronda termina cuando
-          todos tocaron "Terminar turno". De a uno: se juega por orden, como antes.
+          {{ tr('Todos a la vez: cada uno mueve cuando quiere y la ronda termina cuando todos tocaron "Terminar turno". De a uno: se juega por orden, como antes.') }}
         </p>
-        <button class="btn-primary" :disabled="cargando" :aria-busy="cargando" @click="crear">{{ rotulo('Crear') }}</button>
+        <button class="btn-primary" :disabled="cargando" :aria-busy="cargando" @click="crear">{{ rotulo(tr('Crear')) }}</button>
       </section>
 
       <template v-if="modo === 'unirse'">
         <section class="panel">
           <label class="field">
-            Código de la partida
-            <input v-model="codigoUnirse" type="text" maxlength="6" placeholder="ABC123" />
+            {{ tr('Código de la partida') }}
+            <input v-model="codigoUnirse" type="text" maxlength="6" :placeholder="tr('ABC123')" />
           </label>
           <button
             class="btn-primary"
@@ -535,17 +533,17 @@ onMounted(async () => {
             :aria-busy="cargando"
             @click="unirseConCodigo(codigoUnirse)"
           >
-            {{ rotulo('Unirse') }}
+            {{ rotulo(tr('Unirse')) }}
           </button>
         </section>
 
         <section v-if="partidasActivas.length > 0" class="panel">
-          <h2>Partidas esperando jugadores</h2>
+          <h2>{{ tr('Partidas esperando jugadores') }}</h2>
           <ul class="partidas-lista">
             <li v-for="p in partidasActivas" :key="p.id">
               <span>{{ p.nombre }} ({{ p.codigo }})</span>
               <button class="btn-secondary" :disabled="cargando" @click="unirseConCodigo(p.codigo)">
-                Unirse
+                {{ tr('Unirse') }}
               </button>
             </li>
           </ul>

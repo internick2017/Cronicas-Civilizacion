@@ -7,6 +7,7 @@ import {
   crearSubdivision, asignarCiudades, quitarSubdivision, subdivisionesDe, subdivisionDeCiudad, territorioDe,
   cabeceraDe, elegirCabecera,
 } from './reglas/subdivisiones.js';
+import { textosMapa } from './textosMapa.js';
 import { IA_ORGANIZA_SUBDIVISIONES } from './constantes.js';
 
 // Como la maquina arma su Estado federal (pedido del usuario: "la IA crea subdivisiones").
@@ -24,13 +25,13 @@ const CIUDADES_PARA_FEDERAL = 2;
 const CIUDADES_POR_FREGUESIA = 3;
 const DISTANCIA_ENEMIGO = 3;
 
-// Cada contenedor, su nombre y el contenedor de arriba. HIJAS_MAXIMAS coincide con
+// Cada contenedor y el contenedor de arriba (los nombres, en textosMapa.js). HIJAS_MAXIMAS coincide con
 // CAPACIDAD_CIUDADES_POR_NIVEL (3 x 3 ciudades = 9, x 3 = 27, x 3 = 81).
 const CONTENEDORES = {
-  municipio: { superior: 'condado', hijasMaximas: 3, nombre: 'Municipio' },
-  condado: { superior: 'distrito', hijasMaximas: 3, nombre: 'Condado' },
-  distrito: { superior: 'provincia', hijasMaximas: 3, nombre: 'Distrito' },
-  provincia: { superior: null, hijasMaximas: Infinity, nombre: 'Provincia' },
+  municipio: { superior: 'condado', hijasMaximas: 3 },
+  condado: { superior: 'distrito', hijasMaximas: 3 },
+  distrito: { superior: 'provincia', hijasMaximas: 3 },
+  provincia: { superior: null, hijasMaximas: Infinity },
 };
 
 const distancia = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -126,10 +127,12 @@ export function organizarSubdivisionesIA(estado, jugadorId, { activa = IA_ORGANI
     emitir(asignarCiudades(copia, jugadorId, { id: conLugar[0].s.id, ciudades: [ciudad] }));
   }
 
+  const nombres = textosMapa(estado.config?.idioma).subdivisiones;
+
   // El contenedor de ese tipo donde cabe una hija mas, el mas cercano a `ciudades`; si todos
   // estan llenos (o no hay ninguno) se crea uno nuevo, y su padre se busca igual, hacia arriba.
   function contenedorPara(tipo, ciudades) {
-    const { superior, hijasMaximas, nombre } = CONTENEDORES[tipo];
+    const { superior, hijasMaximas } = CONTENEDORES[tipo];
     const subs = subdivisionesDe(jugador());
     const conLugar = subs
       .filter(s => s.tipo === tipo && subs.filter(h => h.padreId === s.id).length < hijasMaximas)
@@ -137,7 +140,7 @@ export function organizarSubdivisionesIA(estado, jugadorId, { activa = IA_ORGANI
       .sort((a, b) => a.d - b.d || a.s.id.localeCompare(b.s.id));
     if (conLugar.length > 0) return conLugar[0].s.id;
     const padreId = superior ? contenedorPara(superior, ciudades) : null;
-    return crear({ nombre: `${nombre} ${cantidad(tipo) + 1}`, tipoSubdivision: tipo, padreId });
+    return crear({ nombre: `${nombres[tipo]} ${cantidad(tipo) + 1}`, tipoSubdivision: tipo, padreId });
   }
 
   for (const grupo of agruparCercanos(restantes, CIUDADES_POR_FREGUESIA)) {
@@ -147,7 +150,7 @@ export function organizarSubdivisionesIA(estado, jugadorId, { activa = IA_ORGANI
       ? 'defensa'
       : (cantidad('freguesia') % 2 === 0 ? 'economia' : 'comida');
     crear({
-      nombre: `Freguesia ${cantidad('freguesia') + 1}`, tipoSubdivision: 'freguesia',
+      nombre: `${nombres.freguesia} ${cantidad('freguesia') + 1}`, tipoSubdivision: 'freguesia',
       padreId, prioridad, ciudades: grupo,
     });
   }

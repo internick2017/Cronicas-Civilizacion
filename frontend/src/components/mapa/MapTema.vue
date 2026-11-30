@@ -1,10 +1,11 @@
 <!-- frontend/src/components/mapa/MapTema.vue -->
 <script setup>
 import { TEMAS, tema, elegirTema } from '../../mapa/temas.js'
+import { tr } from '../../i18n/idioma.js'
 </script>
 
 <template>
-  <div class="temas" role="radiogroup" aria-label="Apariencia">
+  <div class="temas" role="radiogroup" :aria-label="tr('Apariencia')">
     <button
       v-for="t in TEMAS"
       :key="t.id"

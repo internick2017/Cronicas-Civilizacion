@@ -2,8 +2,9 @@
 // la toca: en el mapa un rival se reconoce solo por el color.
 
 import { aliadosDe, enTreguaCon } from './alianzas.js'
+import { tr } from '../../i18n/idioma.js'
 
-const RELACION = { aliado: 'tu aliado', tregua: 'en tregua con vos', rival: 'rival' }
+const RELACION = { aliado: tr('tu aliado'), tregua: tr('en tregua con vos'), rival: tr('rival') }
 
 function relacionCon(vista, jugadorId, otroId) {
   if (aliadosDe(vista, jugadorId).includes(otroId)) return 'aliado'
@@ -26,16 +27,16 @@ export function deQuienEs(vista, jugadorId, tile, constantes) {
   const dueno = vista.jugadores.find(j => j.id === duenoId)
   if (!dueno) return null
 
-  let que = 'Tierra'
+  let que = tr('Tierra')
   if (tropaAjena) {
-    que = constantes?.unidades?.find(u => u.tipo === tile.ejercito.tipo)?.nombre ?? 'Tropa'
+    que = constantes?.unidades?.find(u => u.tipo === tile.ejercito.tipo)?.nombre ?? tr('Tropa')
   } else if (tile.ciudad) {
-    que = `La ciudad ${tile.ciudad.nombre ?? ''}`.trim()
+    que = tr('La ciudad {0}', [tile.ciudad.nombre ?? '']).trim()
   }
   const relacion = relacionCon(vista, jugadorId, duenoId)
   return {
     duenoId,
     relacion,
-    texto: `${que} de ${dueno.nombre} (${dueno.civilizacion}), ${RELACION[relacion]}`,
+    texto: tr('{0} de {1} ({2}), {3}', [que, dueno.nombre, dueno.civilizacion, RELACION[relacion]]),
   }
 }

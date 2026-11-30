@@ -2,6 +2,7 @@
 <script setup>
 import { computed } from 'vue'
 import { esSimultaneo, puedeJugar, yaTermino, faltanTerminar } from './turno.js'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -26,9 +27,9 @@ const sinPoder = computed(() =>
 // En simultaneo "Esperar" tambien se toca UNA vez por ronda: es lo que te anota como listo.
 const habilitado = computed(() => (sinPoder.value && !simultaneo.value) || esMiTurno.value)
 const texto = computed(() => {
-  if (termine.value) return 'Esperando a los demás…'
-  if (sinPoder.value) return 'Esperar (la máquina juega por vos)'
-  return esMiTurno.value ? 'Terminar turno' : 'No es tu turno'
+  if (termine.value) return tr('Esperando a los demás…')
+  if (sinPoder.value) return tr('Esperar (la máquina juega por vos)')
+  return esMiTurno.value ? tr('Terminar turno') : tr('No es tu turno')
 })
 </script>
 
@@ -37,7 +38,7 @@ const texto = computed(() => {
     <button class="btn-primary" :disabled="!habilitado" @click="emit('terminar-turno')">
       {{ texto }}
     </button>
-    <span v-if="esperandoA" class="esperando">Falta que termine: {{ esperandoA }}</span>
+    <span v-if="esperandoA" class="esperando">{{ tr('Falta que termine: {0}', [esperandoA]) }}</span>
   </div>
 </template>
 

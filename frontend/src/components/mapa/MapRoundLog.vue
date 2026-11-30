@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapRoundLog.vue -->
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   narrativas: { type: Array, default: () => [] }
@@ -12,13 +13,13 @@ const ordenadas = computed(() => [...props.narrativas].reverse())
 
 <template>
   <aside class="round-log">
-    <h3>Crónica</h3>
+    <h3>{{ tr('Crónica') }}</h3>
     <article
       v-for="(entrada, i) in ordenadas"
       :key="entrada.ronda"
       :class="['entrada', { reciente: i === 0 }]"
     >
-      <span class="ronda">Ronda {{ entrada.ronda }}</span>
+      <span class="ronda">{{ tr('Ronda {0}', [entrada.ronda]) }}</span>
       <p>{{ entrada.texto }}</p>
     </article>
   </aside>

@@ -8,6 +8,7 @@ import MapSession from './components/mapa/MapSession.vue'
 import { useMapApi } from './composables/useMapApi.js'
 import { restaurarLocal } from './online/anfitrion.js'
 import { transporteActivo, usarTransporte } from './online/transporte.js'
+import { tr } from './i18n/idioma.js'
 
 // App state
 const currentMode = ref(null) // null | 'narrativo' | 'mapa'
@@ -235,12 +236,12 @@ onMounted(async () => {
       <!-- Partida a medio jugar en este navegador. Se ofrece, no se impone. -->
       <div v-if="partidaGuardada" class="partida-guardada">
         <div class="partida-guardada-texto">
-          <strong>Tenés una partida empezada</strong>
-          <span>{{ partidaGuardada.vista?.nombre || 'Partida de mapa' }} — ronda {{ partidaGuardada.vista?.turno }}</span>
+          <strong>{{ tr('Tenés una partida empezada') }}</strong>
+          <span>{{ tr('{0}, ronda {1}', [partidaGuardada.vista?.nombre || tr('Partida de mapa'), partidaGuardada.vista?.turno]) }}</span>
         </div>
         <div class="partida-guardada-botones">
-          <button class="btn-continuar" @click="continuarPartidaGuardada">Continuar</button>
-          <button class="btn-descartar" @click="descartarPartidaGuardada">Descartar</button>
+          <button class="btn-continuar" @click="continuarPartidaGuardada">{{ tr('Continuar') }}</button>
+          <button class="btn-descartar" @click="descartarPartidaGuardada">{{ tr('Descartar') }}</button>
         </div>
       </div>
 

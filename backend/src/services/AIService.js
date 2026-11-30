@@ -2,7 +2,7 @@ import { GeminiClient } from './GeminiClient.js';
 import { PresupuestoIA } from './presupuestoIA.js';
 import config from '../config/index.js';
 import logger from '../utils/logger.js';
-import { getNarratorSystemPrompt, getOpeningPrompt, getEpiloguePrompt, getSummaryPrompt } from './narrativePrompts.js';
+import { getNarratorSystemPrompt, getOpeningPrompt, getEpiloguePrompt, getSummaryPrompt, getRoundLabels } from './narrativePrompts.js';
 
 export class AIService {
   constructor({ presupuesto } = {}) {
@@ -80,7 +80,7 @@ export class AIService {
    * Uses language- and genre-aware system prompts.
    * @param {string} prompt - The assembled story prompt
    * @param {Object} [options]
-   * @param {string} [options.language='es'] - 'es' | 'pt'
+   * @param {string} [options.language='es'] - 'es' | 'pt' | 'en'
    * @param {string} [options.genre='fantasy']
    * @returns {Promise<string|null>} Generated narrative text,
    *   or null cuando la IA no está configurada; el caller debe usar el fallback.
@@ -123,8 +123,8 @@ export class AIService {
    */
   async generateSummary(previousSummary, newNarrative, { language = 'es' } = {}) {
     if (!this.gemini.isConfigured()) return null;
-    const prompt = `SINOPSIS ACTUAL:\n${previousSummary || '(la historia recién comienza)'}\n\n` +
-      `HECHOS NUEVOS:\n${newNarrative}`;
+    const l = getRoundLabels(language);
+    const prompt = `${l.synopsis}\n${previousSummary || l.noSynopsis}\n\n${l.facts}\n${newNarrative}`;
     return await this._generarConPresupuesto(prompt, {
       systemPrompt: getSummaryPrompt(language),
       temperature: 0.4,
@@ -143,7 +143,7 @@ export class AIService {
   async generateEpilogue(storySummary, { language = 'es', genre = 'fantasy' } = {}) {
     if (!this.gemini.isConfigured()) return null;
     return await this._generarConPresupuesto(
-      `${getEpiloguePrompt(language)}\n\nHISTORIA:\n${storySummary}`,
+      `${getEpiloguePrompt(language)}\n\n${getRoundLabels(language).story}\n${storySummary}`,
       { systemPrompt: getNarratorSystemPrompt(language, genre), temperature: 0.8, maxOutputTokens: 400 }
     );
   }

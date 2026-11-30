@@ -1,5 +1,5 @@
 import { tileEn, jugadorPorId, puedePagar } from '../MapGame.js';
-import { COSTO_CIUDAD, EDIFICIOS, COSTO_MEJORA_CIUDAD } from '../constantes.js';
+import { COSTO_CIUDAD, EDIFICIOS, COSTO_MEJORA_CIUDAD, TECNOLOGIAS } from '../constantes.js';
 import { ReglaError } from '../errores.js';
 import { validarTurno, evento, radio1, esCostera, maravillaConstruida } from './comun.js';
 import { tieneTecnologiaRequerida } from './tecnologia.js';
@@ -75,7 +75,7 @@ export function construir(estado, jugadorId, { x, y, edificio }) {
   }
   const jugador = jugadorPorId(estado, jugadorId);
   if (!tieneTecnologiaRequerida(estado, jugador, definicion.requiereTecnologia)) {
-    throw new ReglaError('REQUIERE_TECNOLOGIA', `Ese edificio requiere la tecnología: ${definicion.requiereTecnologia}`);
+    throw new ReglaError('REQUIERE_TECNOLOGIA', `Ese edificio requiere la tecnología: ${TECNOLOGIAS[definicion.requiereTecnologia].nombre}`);
   }
   // La inflacion (problema social) encarece todo: ver reglas/efectosProblemas.js.
   const costo = escalarCosto(definicion.costo, multiplicadorCostos(jugador));

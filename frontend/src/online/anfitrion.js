@@ -88,7 +88,7 @@ export async function crearAnfitrion({ codigo: fijo, copia, local = false } = {}
   }
   const servicio = new MapGameService({
     repo,
-    narrador: (eventos, jugadores) => narrarRonda(eventos, jugadores),
+    narrador: narrarRonda,
     emitir: (gameId, jugadorId, evento, payload) => {
       suscriptores.get(`${gameId}:${jugadorId}`)?.(evento, payload)
       difundirCopia()

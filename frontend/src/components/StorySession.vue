@@ -3,28 +3,28 @@
     <!-- Session Header -->
     <div class="session-header">
       <div class="session-info">
-        <h1 class="session-title">{{ session?.title || 'Cargando...' }}</h1>
-        <p class="session-description">{{ session?.description || 'Una aventura épica colaborativa' }}</p>
+        <h1 class="session-title">{{ session?.title || tr('Cargando...') }}</h1>
+        <p class="session-description">{{ trServidor(session?.description) || tr('Una aventura épica colaborativa') }}</p>
         <div class="session-meta">
           <span class="game-type">{{ getGameTypeLabel(session?.settings?.gameType) }}</span>
-          <span class="turn-info">Turno {{ session?.turnNumber || 1 }}</span>
+          <span class="turn-info">{{ tr('Turno {0}', [session?.turnNumber || 1]) }}</span>
           <span
             v-if="session?.roundsRemaining !== null && session?.settings?.maxRounds"
             class="rounds-badge"
           >
-            Ronda {{ session.turnNumber }} de {{ session.settings.maxRounds }}
+            {{ tr('Ronda {0} de {1}', [session.turnNumber, session.settings.maxRounds]) }}
           </span>
-          <span class="player-count">{{ session?.players?.length || 0 }} jugadores</span>
+          <span class="player-count">{{ tr('{0} jugadores', [session?.players?.length || 0]) }}</span>
         </div>
       </div>
       <div class="session-controls">
-        <button @click="showSummary = true" class="summary-btn" title="Ver resumen de la historia">
+        <button @click="showSummary = true" class="summary-btn" :title="tr('Ver resumen de la historia')">
           📖
         </button>
-        <button v-if="session?.isActive" @click="showSettings = !showSettings" class="settings-btn" title="Configuración">
+        <button v-if="session?.isActive" @click="showSettings = !showSettings" class="settings-btn" :title="tr('Configuración')">
           ⚙️
         </button>
-        <button @click="exportStory" class="export-btn" title="Exportar historia">
+        <button @click="exportStory" class="export-btn" :title="tr('Exportar historia')">
           📄
         </button>
         <!-- End button: only when active and only for host -->
@@ -32,7 +32,7 @@
           v-if="session?.isActive && isHost"
           @click="endSession"
           class="end-btn"
-          title="Terminar sesión"
+          :title="tr('Terminar sesión')"
         >
           🏁
         </button>
@@ -44,12 +44,12 @@
       <!-- Left Panel: Story History -->
       <div class="story-panel">
         <div class="panel-header">
-          <h3>📜 Historia de la Aventura</h3>
+          <h3>{{ tr('📜 Historia de la Aventura') }}</h3>
           <div class="panel-controls">
-            <button @click="scrollToBottom" class="scroll-btn" title="Ir al final">
+            <button @click="scrollToBottom" class="scroll-btn" :title="tr('Ir al final')">
               ⬇️
             </button>
-            <button @click="toggleAutoScroll" :class="{ active: autoScroll }" class="auto-scroll-btn" title="Auto-scroll">
+            <button @click="toggleAutoScroll" :class="{ active: autoScroll }" class="auto-scroll-btn" :title="tr('Auto-scroll')">
               {{ autoScroll ? '🔄' : '⏸️' }}
             </button>
           </div>
@@ -59,8 +59,8 @@
           <!-- Welcome message -->
           <div v-if="storyHistory.length === 0" class="welcome-message">
             <div class="welcome-icon">🌟</div>
-            <h4>¡Bienvenido a la aventura!</h4>
-            <p>Aquí se narrará la historia épica que crearás junto con tu familia. Cada acción que escribas será contada por la IA, creando una historia única y emocionante.</p>
+            <h4>{{ tr('¡Bienvenido a la aventura!') }}</h4>
+            <p>{{ tr('Aquí se narrará la historia épica que crearás junto con tu familia. Cada acción que escribas será contada por el narrador, creando una historia única y emocionante.') }}</p>
           </div>
 
           <!-- Story entries -->
@@ -75,7 +75,7 @@
               <div class="entry-meta">
                 <span class="entry-type">{{ getEntryTypeLabel(entry.type) }}</span>
                 <span class="entry-time">{{ formatTime(entry.timestamp) }}</span>
-                <span v-if="entry.turnNumber" class="turn-badge">Turno {{ entry.turnNumber }}</span>
+                <span v-if="entry.turnNumber" class="turn-badge">{{ tr('Turno {0}', [entry.turnNumber]) }}</span>
               </div>
             </div>
 
@@ -84,7 +84,7 @@
               <div v-if="entry.type === 'player_action'" class="player-action">
                 <div class="character-info">
                   <strong>{{ entry.characterName }}</strong>
-                  <span class="action-label">dice:</span>
+                  <span class="action-label">{{ tr('dice:') }}</span>
                 </div>
                 <div class="action-text">{{ entry.action }}</div>
               </div>
@@ -96,7 +96,7 @@
 
               <!-- AI epilogue -->
               <div v-else-if="entry.type === 'ai_epilogue'" class="ai-epilogue">
-                <div class="epilogue-label">📜 Epílogo</div>
+                <div class="epilogue-label">{{ tr('📜 Epílogo') }}</div>
                 <div class="epilogue-text" v-html="formatNarrative(entry.narrative)"></div>
               </div>
             </div>
@@ -109,7 +109,7 @@
               <span></span>
               <span></span>
             </div>
-            <span class="typing-text">La IA está generando la narrativa...</span>
+            <span class="typing-text">{{ tr('El narrador está escribiendo...') }}</span>
           </div>
         </div>
       </div>
@@ -118,7 +118,7 @@
       <div class="player-panel">
         <!-- Player List -->
         <div class="player-list">
-          <h3>👥 Jugadores</h3>
+          <h3>{{ tr('👥 Jugadores') }}</h3>
           <div class="players">
             <div
               v-for="player in session?.players || []"
@@ -131,7 +131,7 @@
                 <div class="player-name">{{ getPlayerDisplayName(player) }}</div>
                 <div class="player-class">{{ getPlayerDisplayClass(player) }}</div>
               </div>
-              <div v-if="turnMode === 'simultaneous'" class="current-indicator" :title="hasSubmitted(player.id) ? 'Ya envió' : 'Pendiente'">
+              <div v-if="turnMode === 'simultaneous'" class="current-indicator" :title="hasSubmitted(player.id) ? tr('Ya envió') : tr('Pendiente')">
                 {{ hasSubmitted(player.id) ? '✅' : '✍️' }}
               </div>
               <div v-else-if="isCurrentPlayer(player.id)" class="current-indicator">
@@ -143,13 +143,13 @@
 
         <!-- Host action buttons (host only, active session) -->
         <div v-if="isHost && session?.isActive" class="host-actions">
-          <button v-if="turnMode === 'simultaneous'" @click="closeRoundNow" class="skip-btn" :disabled="isSkipping" title="Cerrar la ronda con lo que haya">
-            <span v-if="!isSkipping">🔚 Cerrar ronda ahora</span>
-            <span v-else>Cerrando...</span>
+          <button v-if="turnMode === 'simultaneous'" @click="closeRoundNow" class="skip-btn" :disabled="isSkipping" :title="tr('Cerrar la ronda con lo que haya')">
+            <span v-if="!isSkipping">{{ tr('🔚 Cerrar ronda ahora') }}</span>
+            <span v-else>{{ tr('Cerrando...') }}</span>
           </button>
-          <button v-else @click="skipTurn" class="skip-btn" :disabled="isSkipping" title="Saltar turno actual">
-            <span v-if="!isSkipping">⏭️ Saltar turno</span>
-            <span v-else>Saltando...</span>
+          <button v-else @click="skipTurn" class="skip-btn" :disabled="isSkipping" :title="tr('Saltar turno actual')">
+            <span v-if="!isSkipping">{{ tr('⏭️ Saltar turno') }}</span>
+            <span v-else>{{ tr('Saltando...') }}</span>
           </button>
         </div>
 
@@ -159,8 +159,8 @@
             ⚠️ {{ retryAlertMessage }}
           </div>
           <button @click="retryNarrative" class="retry-btn" :disabled="isRetrying">
-            <span v-if="!isRetrying">🔄 Reintentar narración</span>
-            <span v-else>Reintentando...</span>
+            <span v-if="!isRetrying">{{ tr('🔄 Reintentar narración') }}</span>
+            <span v-else>{{ tr('Reintentando...') }}</span>
           </button>
         </div>
 
@@ -183,29 +183,29 @@
         <!-- Ended session notice -->
         <div v-if="!session?.isActive" class="session-ended-notice">
           <div class="ended-icon">🏁</div>
-          <p>La sesión ha terminado. La historia completa se muestra arriba.</p>
+          <p>{{ tr('La sesión ha terminado. La historia completa se muestra arriba.') }}</p>
         </div>
 
         <!-- Session Info -->
         <div class="session-info-panel">
-          <h3>📊 Información de la Sesión</h3>
+          <h3>{{ tr('📊 Información de la Sesión') }}</h3>
           <div class="info-grid">
             <div class="info-item">
-              <span class="info-label">Turno actual:</span>
+              <span class="info-label">{{ tr('Turno actual:') }}</span>
               <span class="info-value">{{ session?.turnNumber || 1 }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Jugadores:</span>
+              <span class="info-label">{{ tr('Jugadores:') }}</span>
               <span class="info-value">{{ session?.players?.length || 0 }}/{{ session?.maxPlayers || 6 }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Entradas:</span>
+              <span class="info-label">{{ tr('Entradas:') }}</span>
               <span class="info-value">{{ storyHistory.length }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Estado:</span>
-              <span class="info-value status-active" v-if="session?.isActive">Activa</span>
-              <span class="info-value status-ended" v-else>Terminada</span>
+              <span class="info-label">{{ tr('Estado:') }}</span>
+              <span class="info-value status-active" v-if="session?.isActive">{{ tr('Activa') }}</span>
+              <span class="info-value status-ended" v-else>{{ tr('Terminada') }}</span>
             </div>
           </div>
         </div>
@@ -215,10 +215,10 @@
     <!-- Summary Modal -->
     <div v-if="showSummary" class="summary-modal" @click.self="showSummary = false">
       <div class="summary-content">
-        <h3>📖 ¿Qué ha pasado hasta ahora?</h3>
+        <h3>{{ tr('📖 ¿Qué ha pasado hasta ahora?') }}</h3>
         <p v-if="session?.summary">{{ session.summary }}</p>
-        <p v-else class="empty">Aún no hay resumen — se genera al cerrar la primera ronda.</p>
-        <button class="close-btn" @click="showSummary = false">Cerrar</button>
+        <p v-else class="empty">{{ tr('Aún no hay resumen: se genera al cerrar la primera ronda.') }}</p>
+        <button class="close-btn" @click="showSummary = false">{{ tr('Cerrar') }}</button>
       </div>
     </div>
 
@@ -226,43 +226,43 @@
     <div v-if="showSettings" class="modal-overlay" @click="showSettings = false">
       <div class="modal-content" @click.stop>
         <div class="modal-header">
-          <h3>⚙️ Configuración de la Sesión</h3>
+          <h3>{{ tr('⚙️ Configuración de la Sesión') }}</h3>
           <button @click="showSettings = false" class="close-btn">✕</button>
         </div>
         <div class="modal-body">
           <div class="setting-group">
-            <label>Género de la historia:</label>
+            <label>{{ tr('Género de la historia:') }}</label>
             <select v-model="localSettings.genre">
-              <option value="fantasy">Fantasía</option>
-              <option value="historical">Histórico</option>
-              <option value="sci-fi">Ciencia Ficción</option>
-              <option value="mystery">Misterio</option>
+              <option value="fantasy">{{ tr('Fantasía') }}</option>
+              <option value="historical">{{ tr('Histórico') }}</option>
+              <option value="sci-fi">{{ tr('Ciencia Ficción') }}</option>
+              <option value="mystery">{{ tr('Misterio') }}</option>
             </select>
           </div>
           <div class="setting-group">
-            <label>Longitud de la narrativa:</label>
+            <label>{{ tr('Longitud de la narrativa:') }}</label>
             <select v-model="localSettings.storyLength">
-              <option value="short">Corta</option>
-              <option value="medium">Media</option>
-              <option value="long">Larga</option>
+              <option value="short">{{ tr('Corta') }}</option>
+              <option value="medium">{{ tr('Media') }}</option>
+              <option value="long">{{ tr('Larga') }}</option>
             </select>
           </div>
           <div class="setting-group">
-            <label>Creatividad de la IA:</label>
+            <label>{{ tr('Creatividad de la IA:') }}</label>
             <input type="range" v-model="localSettings.aiCreativity" min="0.1" max="1.0" step="0.1" />
             <span>{{ Math.round(localSettings.aiCreativity * 100) }}%</span>
           </div>
         </div>
         <div class="modal-footer">
-          <button @click="saveSettings" class="save-btn">💾 Guardar</button>
-          <button @click="showSettings = false" class="cancel-btn">❌ Cancelar</button>
+          <button @click="saveSettings" class="save-btn">{{ tr('💾 Guardar') }}</button>
+          <button @click="showSettings = false" class="cancel-btn">{{ tr('❌ Cancelar') }}</button>
         </div>
       </div>
     </div>
 
     <!-- Reconnect Banner (non-blocking, shown after 3+ consecutive poll failures) -->
     <div v-if="showReconnectBanner" class="reconnect-banner">
-      🔌 Reconectando...
+      {{ tr('🔌 Reconectando...') }}
     </div>
 
     <!-- Error Toast -->
@@ -277,6 +277,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import StoryInput from './StoryInput.vue'
+import { LOCALE, tr, trServidor } from '../i18n/idioma.js'
 
 const props = defineProps({
   sessionId: {
@@ -343,11 +344,11 @@ const currentActorName = computed(() => {
   if (!session.value || !Array.isArray(session.value.players) || session.value.players.length === 0) return ''
   const actorIndex = session.value.currentPlayerIndex % session.value.players.length
   const actorPlayer = session.value.players[actorIndex]
-  if (!actorPlayer) return 'Jugador actual'
+  if (!actorPlayer) return tr('Jugador actual')
   const gameType = session.value.settings?.gameType || 'character'
-  if (gameType === 'country') return actorPlayer.countryName || actorPlayer.name || 'Jugador actual'
-  if (gameType === 'world') return actorPlayer.worldRole || actorPlayer.name || 'Jugador actual'
-  return actorPlayer.characterName || actorPlayer.name || 'Jugador actual'
+  if (gameType === 'country') return actorPlayer.countryName || actorPlayer.name || tr('Jugador actual')
+  if (gameType === 'world') return actorPlayer.worldRole || actorPlayer.name || tr('Jugador actual')
+  return actorPlayer.characterName || actorPlayer.name || tr('Jugador actual')
 })
 
 // Host = players[0]
@@ -376,12 +377,12 @@ const getEntryIcon = (type) => {
 
 const getEntryTypeLabel = (type) => {
   const labels = {
-    'player_action': 'Acción del Jugador',
-    'ai_narrative': 'Narrativa IA',
-    'ai_epilogue': 'Epílogo',
-    'system': 'Sistema'
+    'player_action': tr('Acción del Jugador'),
+    'ai_narrative': tr('Narración'),
+    'ai_epilogue': tr('Epílogo'),
+    'system': tr('Sistema')
   }
-  return labels[type] || 'Entrada'
+  return labels[type] || tr('Entrada')
 }
 
 const getPlayerAvatar = (player, session) => {
@@ -446,28 +447,28 @@ const getPlayerDisplayClass = (player) => {
   const gameType = session.value?.settings?.gameType || 'character'
 
   if (gameType === 'character') {
-    return player.characterClass || 'Aventurero'
+    return trServidor(player.characterClass) || tr('Aventurero')
   } else if (gameType === 'country') {
-    return player.countryType || 'Reino'
+    return player.countryType || tr('Reino')
   } else if (gameType === 'world') {
-    return player.worldType || 'Continente'
+    return player.worldType || tr('Continente')
   }
 
-  return 'Jugador'
+  return tr('Jugador')
 }
 
 const getGameTypeLabel = (gameType) => {
   const labels = {
-    'character': '👤 Personajes',
-    'country': '🏛️ Países',
-    'world': '🌍 Mundo'
+    'character': tr('👤 Personajes'),
+    'country': tr('🏛️ Países'),
+    'world': tr('🌍 Mundo')
   }
-  return labels[gameType] || '👤 Personajes'
+  return labels[gameType] || tr('👤 Personajes')
 }
 
 const formatTime = (timestamp) => {
   const date = new Date(timestamp)
-  return date.toLocaleTimeString('es-ES', {
+  return date.toLocaleTimeString(LOCALE, {
     hour: '2-digit',
     minute: '2-digit'
   })
@@ -513,14 +514,14 @@ const handleSubmitAction = async (action) => {
     if (response.status === 500 || result.error === 'ai_narration_failed') {
       // AI failed while closing a round — actions are saved, retry available
       showRetryAlert.value = true
-      retryAlertMessage.value = result.message || 'La IA no pudo generar la narrativa al cerrar la ronda.'
+      retryAlertMessage.value = trServidor(result.message) || tr('No se pudo generar la narrativa al cerrar la ronda.')
       await loadSession()
       await loadHistory()
       return
     }
 
     if (!result.success) {
-      throw new Error(result.message || 'Error al enviar la acción')
+      throw new Error(trServidor(result.message) || tr('Error al enviar la acción'))
     }
 
     // If session ended (auto-epilogue) or round is complete, refresh immediately
@@ -533,7 +534,7 @@ const handleSubmitAction = async (action) => {
 
   } catch (error) {
     console.error('Error submitting action:', error)
-    errorMessage.value = error.message || 'Error al enviar la acción'
+    errorMessage.value = error.message || tr('Error al enviar la acción')
     emit('error', error.message)
   } finally {
     isGenerating.value = false
@@ -554,11 +555,11 @@ const retryNarrative = async () => {
     await loadHistory()
 
     if (!result.success && response.status !== 400) {
-      errorMessage.value = result.message || 'Error al reintentar la narración'
+      errorMessage.value = trServidor(result.message) || tr('Error al reintentar la narración')
     }
   } catch (error) {
     console.error('Error retrying narrative:', error)
-    errorMessage.value = 'Error al reintentar la narración'
+    errorMessage.value = tr('Error al reintentar la narración')
   } finally {
     isRetrying.value = false
   }
@@ -575,7 +576,7 @@ const skipTurn = async () => {
     const result = await response.json()
 
     if (!result.success) {
-      throw new Error(result.message || 'Error al saltar el turno')
+      throw new Error(trServidor(result.message) || tr('Error al saltar el turno'))
     }
 
     // Skip may close the round and return a narrative; always refresh both
@@ -583,7 +584,7 @@ const skipTurn = async () => {
     await loadHistory()
   } catch (error) {
     console.error('Error skipping turn:', error)
-    errorMessage.value = error.message || 'Error al saltar el turno'
+    errorMessage.value = error.message || tr('Error al saltar el turno')
   } finally {
     isSkipping.value = false
   }
@@ -603,21 +604,21 @@ const closeRoundNow = async () => {
     if (response.status === 500 || result.error === 'ai_narration_failed') {
       // AI failed while closing the round — actions are saved, retry available
       showRetryAlert.value = true
-      retryAlertMessage.value = result.message || 'La IA no pudo generar la narrativa al cerrar la ronda.'
+      retryAlertMessage.value = trServidor(result.message) || tr('No se pudo generar la narrativa al cerrar la ronda.')
       await loadSession()
       await loadHistory()
       return
     }
 
     if (!result.success) {
-      throw new Error(result.message || 'Error al cerrar la ronda')
+      throw new Error(trServidor(result.message) || tr('Error al cerrar la ronda'))
     }
 
     await loadSession()
     await loadHistory()
   } catch (error) {
     console.error('Error closing round:', error)
-    errorMessage.value = error.message || 'Error al cerrar la ronda'
+    errorMessage.value = error.message || tr('Error al cerrar la ronda')
   } finally {
     isSkipping.value = false
   }
@@ -640,7 +641,7 @@ const loadSession = async ({ isPoll = false } = {}) => {
       session.value = result.data
       return true
     }
-    throw new Error(result.message)
+    throw new Error(trServidor(result.message))
   } catch (error) {
     console.error('Error loading session:', error)
     return false
@@ -660,7 +661,7 @@ const loadHistory = async ({ isPoll = false } = {}) => {
       storyHistory.value = result.data
       return true
     }
-    throw new Error(result.message)
+    throw new Error(trServidor(result.message))
   } catch (error) {
     console.error('Error loading history:', error)
     return false
@@ -684,11 +685,11 @@ const saveSettings = async () => {
     if (result.success) {
       showSettings.value = false
     } else {
-      throw new Error(result.message)
+      throw new Error(trServidor(result.message))
     }
   } catch (error) {
     console.error('Error saving settings:', error)
-    errorMessage.value = 'Error al guardar la configuración'
+    errorMessage.value = tr('Error al guardar la configuración')
   }
 }
 
@@ -707,16 +708,16 @@ const exportStory = async () => {
       link.click()
       URL.revokeObjectURL(url)
     } else {
-      throw new Error(result.message)
+      throw new Error(trServidor(result.message))
     }
   } catch (error) {
     console.error('Error exporting story:', error)
-    errorMessage.value = 'Error al exportar la historia'
+    errorMessage.value = tr('Error al exportar la historia')
   }
 }
 
 const endSession = async () => {
-  if (!confirm('¿Estás seguro de que quieres terminar esta sesión? Se generará un epílogo.')) return
+  if (!confirm(tr('¿Estás seguro de que quieres terminar esta sesión? Se generará un epílogo.'))) return
 
   try {
     const response = await fetch(`/api/narrative/sessions/${props.sessionId}/end`, {
@@ -731,11 +732,11 @@ const endSession = async () => {
       await loadHistory()
       emit('session-ended', result.data)
     } else {
-      throw new Error(result.message)
+      throw new Error(trServidor(result.message))
     }
   } catch (error) {
     console.error('Error ending session:', error)
-    errorMessage.value = 'Error al terminar la sesión'
+    errorMessage.value = tr('Error al terminar la sesión')
   }
 }
 
@@ -781,7 +782,7 @@ const schedulePoll = () => {
         pollDetectedStuck.value = session.value?.roundPending === true
         if (pollDetectedStuck.value && !showRetryAlert.value) {
           showRetryAlert.value = true
-          retryAlertMessage.value = 'La ronda quedó sin narrar — reintenta la narración'
+          retryAlertMessage.value = tr('La ronda quedó sin narrar: reintenta la narración')
         } else if (!pollDetectedStuck.value && showRetryAlert.value) {
           // Only clear if it was poll-sourced (not a direct 500 still in flight)
           showRetryAlert.value = false

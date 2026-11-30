@@ -1,6 +1,7 @@
 import axios from 'axios'
 import config from '../config/env.js'
 import { transporteActivo } from '../online/transporte.js'
+import { traducirTodo, trServidor } from '../i18n/idioma.js'
 
 const api = axios.create({
   baseURL: `${config.api.baseUrl}/api/map`,
@@ -45,9 +46,14 @@ export function useMapApi() {
 
   // En el modo online (ver online/transporte.js) las mismas llamadas viajan por WebRTC al
   // navegador del anfitrion; el resto de la interfaz no se entera.
-  const via = (metodo, http) => (...args) => {
+  // Los errores llegan en español (del servidor o del anfitrión) y se muestran en el idioma de este aparato.
+  const via = (metodo, http) => async (...args) => {
     const t = transporteActivo()
-    return t ? t.llamar(metodo, args) : http(...args)
+    try {
+      return await (t ? t.llamar(metodo, args) : http(...args))
+    } catch (error) {
+      throw error?.mensaje ? { ...error, mensaje: trServidor(error.mensaje) } : error
+    }
   }
 
   return {
@@ -57,6 +63,6 @@ export function useMapApi() {
     accion: via('accion', accion),
     vista: via('vista', vista),
     listarPartidas: via('listarPartidas', listarPartidas),
-    obtenerConstantes: via('obtenerConstantes', obtenerConstantes),
+    obtenerConstantes: async () => traducirTodo(await via('obtenerConstantes', obtenerConstantes)()),
   }
 }

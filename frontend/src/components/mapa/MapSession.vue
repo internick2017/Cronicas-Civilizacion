@@ -26,6 +26,7 @@ import MapCiencia from './MapCiencia.vue'
 import MapGobiernoPanel from './MapGobiernoPanel.vue'
 import MapGuia from './MapGuia.vue'
 import { useAvisoTurno, sonidoTurno } from './avisoTurno.js'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   partidaInicial: { type: Object, required: true }
@@ -90,10 +91,10 @@ const esJefeEstado = computed(() => misCargos.value.includes('estado'))
 const esJefeGobierno = computed(() => misCargos.value.includes('gobierno'))
 const esEspectador = computed(() => misCargos.value.length === 0)
 const etiquetaCargos = computed(() => (esEspectador.value
-  ? 'Ciudadano (la máquina gobierna)'
+  ? tr('Ciudadano (la máquina gobierna)')
   : esJefeEstado.value && esJefeGobierno.value
-    ? 'Jefe de Estado y de Gobierno'
-    : esJefeEstado.value ? 'Jefe de Estado (la máquina lleva el gobierno)' : 'Jefe de Gobierno (la máquina lleva el Estado)'))
+    ? tr('Jefe de Estado y de Gobierno')
+    : esJefeEstado.value ? tr('Jefe de Estado (la máquina lleva el gobierno)') : tr('Jefe de Gobierno (la máquina lleva el Estado)')))
 // Cuantos problemas activos o señales de aviso hay: el boton Gobierno lo muestra
 // para que no haga falta abrirlo a mirar.
 const avisosGobierno = computed(() => {
@@ -332,7 +333,7 @@ const ejecutarAccion = async (datosAccion) => {
     vista.value = resultado.vista
     return resultado
   } catch (err) {
-    emit('error', err.mensaje || 'No se pudo ejecutar la acción.')
+    emit('error', err.mensaje || tr('No se pudo ejecutar la acción.'))
     return null
   }
 }
@@ -343,10 +344,10 @@ const onAccionAlianza = async (datosAccion) => {
   avisoAlianza.value = ''
   const resultado = await ejecutarAccion(datosAccion)
   if (!resultado || datosAccion.tipo !== 'proponerAlianza') return
-  const nombre = vista.value.jugadores.find(j => j.id === datosAccion.para)?.nombre ?? 'Ese jugador'
+  const nombre = vista.value.jugadores.find(j => j.id === datosAccion.para)?.nombre ?? tr('Ese jugador')
   const tipos = (resultado.eventos ?? []).map(e => e.tipo)
-  if (tipos.includes('AlianzaFormada')) avisoAlianza.value = `${nombre} aceptó: ya son aliados.`
-  else if (tipos.includes('AlianzaRechazada')) avisoAlianza.value = `${nombre} rechazó la alianza. La máquina solo acepta cuando va perdiendo.`
+  if (tipos.includes('AlianzaFormada')) avisoAlianza.value = tr('{0} aceptó: ya son aliados.', [nombre])
+  else if (tipos.includes('AlianzaRechazada')) avisoAlianza.value = tr('{0} rechazó la alianza. La máquina solo acepta cuando va perdiendo.', [nombre])
 }
 
 const onTerminarTurno = () => ejecutarAccion({ tipo: 'terminarTurno' })
@@ -376,7 +377,7 @@ const onIniciarPartida = async () => {
     await refrescarVista()
     detenerVigilancia()
   } catch (err) {
-    emit('error', err.mensaje || 'No se pudo iniciar la partida.')
+    emit('error', err.mensaje || tr('No se pudo iniciar la partida.'))
   } finally {
     iniciando.value = false
   }
@@ -446,7 +447,7 @@ const onClickTile = (posicion) => {
   // sin poder hacer nada. Se avisa por que en vez de ignorar el click.
   if (tile.ejercito && tile.ejercito.dueno === jugadorId && esMiTurno.value) {
     if ((tile.ejercito.movimientoRestante ?? 1) <= 0) {
-      emit('error', 'Ese ejército ya no tiene movimiento este turno.')
+      emit('error', tr('Ese ejército ya no tiene movimiento este turno.'))
       return
     }
     seleccion.value = { x: posicion.x, y: posicion.y }
@@ -472,7 +473,7 @@ const onClickTile = (posicion) => {
   // 5. Casilla sin dueño (tuya o ajena): fundarCiudad la rechaza, avisar el
   // motivo real en vez de abrir el dialogo para fallar contra el backend.
   if (!tile.ciudad && tile.dueno === null) {
-    emit('error', 'Para fundar ahí primero tenés que reclamar el territorio moviendo un ejército encima.')
+    emit('error', tr('Para fundar ahí primero tenés que reclamar el territorio moviendo un ejército encima.'))
   }
 }
 
@@ -490,8 +491,8 @@ const textoDefensor = computed(() => {
   const soldado = t.ejercito
     ? `${unidad?.nombre ?? t.ejercito.tipo} (${t.ejercito.salud}${unidad?.salud ? '/' + unidad.salud : ''})`
     : null
-  const ciudad = t.ciudad ? `Ciudad ${t.ciudad.nombre} (${t.ciudad.salud}/${t.ciudad.saludMax})` : null
-  return [soldado, ciudad].filter(Boolean).join(' dentro de la ')
+  const ciudad = t.ciudad ? tr('Ciudad {0} ({1}/{2})', [t.ciudad.nombre, t.ciudad.salud, t.ciudad.saludMax]) : null
+  return soldado && ciudad ? tr('{0}, dentro de: {1}', [soldado, ciudad]) : soldado ?? ciudad ?? ''
 })
 
 const confirmarAtaque = () => {
@@ -631,7 +632,7 @@ onMounted(async () => {
   try {
     await refrescarVista()
   } catch (err) {
-    emit('error', err.mensaje || 'No se pudo cargar la partida.')
+    emit('error', err.mensaje || tr('No se pudo cargar la partida.'))
     salir()
     return
   }
@@ -671,63 +672,63 @@ onUnmounted(() => {
 
     <div v-if="vista.estado === 'esperando'" class="sala-espera">
       <p class="sala-codigo">
-        Código de la partida: <strong>{{ partidaInicial.codigo }}</strong>
+        {{ tr('Código de la partida:') }} <strong>{{ partidaInicial.codigo }}</strong>
       </p>
 
       <p class="sala-titulo">
-        Jugadores unidos ({{ vista.jugadores.length }}/{{ constantes.minJugadores }} mínimo)
+        {{ tr('Jugadores unidos ({0}/{1} mínimo)', [vista.jugadores.length, constantes.minJugadores]) }}
       </p>
       <ul class="sala-lista">
         <li v-for="(j, i) in vista.jugadores" :key="j.id">
-          {{ j.nombre }}<span v-if="i === 0" class="sala-etiqueta"> (anfitrión)</span>
+          {{ j.nombre }}<span v-if="i === 0" class="sala-etiqueta"> {{ ' ' + tr('(anfitrión)') }}</span>
         </li>
       </ul>
 
       <template v-if="esAnfitrion">
         <button class="btn-primario" :disabled="!puedeIniciar || iniciando" @click="onIniciarPartida">
-          Iniciar partida
+          {{ tr('Iniciar partida') }}
         </button>
         <p v-if="!puedeIniciar" class="sala-motivo">
-          Faltan {{ jugadoresFaltantes }} jugador{{ jugadoresFaltantes === 1 ? '' : 'es' }} para poder iniciar.
+          {{ jugadoresFaltantes === 1 ? tr('Falta 1 jugador para poder iniciar.') : tr('Faltan {0} jugadores para poder iniciar.', [jugadoresFaltantes]) }}
         </p>
       </template>
       <p v-else class="sala-motivo">
-        Esperando a que el anfitrión inicie la partida…
+        {{ tr('Esperando a que el anfitrión inicie la partida…') }}
       </p>
     </div>
 
     <div class="zona-mapa">
       <div class="botonera-paneles">
-        <span class="etiqueta-cargos" title="Tu cargo">🎖️ {{ etiquetaCargos }}</span>
-        <button class="btn-panel" title="Ciudades" @click="ciudadesAbierto = !ciudadesAbierto">
-          <span aria-hidden="true">🏙️</span><span class="btn-texto">Ciudades ({{ misCiudades.length }})</span>
+        <span class="etiqueta-cargos" :title="tr('Tu cargo')">🎖️ {{ etiquetaCargos }}</span>
+        <button class="btn-panel" :title="tr('Ciudades')" @click="ciudadesAbierto = !ciudadesAbierto">
+          <span aria-hidden="true">🏙️</span><span class="btn-texto">{{ tr('Ciudades ({0})', [misCiudades.length]) }}</span>
         </button>
-        <button v-if="narrativas.length" class="btn-panel" :title="cronicaAbierta ? 'Ocultar crónica' : 'Ver crónica'" @click="cronicaAbierta = !cronicaAbierta">
-          <span aria-hidden="true">📖</span><span class="btn-texto">{{ cronicaAbierta ? 'Ocultar crónica' : 'Ver crónica' }}</span>
+        <button v-if="narrativas.length" class="btn-panel" :title="cronicaAbierta ? tr('Ocultar crónica') : tr('Ver crónica')" @click="cronicaAbierta = !cronicaAbierta">
+          <span aria-hidden="true">📖</span><span class="btn-texto">{{ cronicaAbierta ? tr('Ocultar crónica') : tr('Ver crónica') }}</span>
         </button>
-        <button v-if="esEspectador && hayGobierno" class="btn-panel" title="Tu vida de ciudadano" @click="ciudadanoAbierto = true">
-          <span aria-hidden="true">🧑</span><span class="btn-texto">Ciudadano</span>
+        <button v-if="esEspectador && hayGobierno" class="btn-panel" :title="tr('Tu vida de ciudadano')" @click="ciudadanoAbierto = true">
+          <span aria-hidden="true">🧑</span><span class="btn-texto">{{ tr('Ciudadano') }}</span>
         </button>
-        <button v-if="esJefeGobierno && vista.reglas?.rasgos !== false" class="btn-panel" title="Rasgos culturales" @click="culturaAbierta = true">
-          <span aria-hidden="true">🎭</span><span class="btn-texto">Cultura</span>
+        <button v-if="esJefeGobierno && vista.reglas?.rasgos !== false" class="btn-panel" :title="tr('Rasgos culturales')" @click="culturaAbierta = true">
+          <span aria-hidden="true">🎭</span><span class="btn-texto">{{ tr('Cultura') }}</span>
         </button>
-        <button v-if="esJefeGobierno && vista.reglas?.tecnologias !== false" class="btn-panel" title="Tecnologías" @click="cienciaAbierta = true">
-          <span aria-hidden="true">🔬</span><span class="btn-texto">Ciencia</span>
+        <button v-if="esJefeGobierno && vista.reglas?.tecnologias !== false" class="btn-panel" :title="tr('Tecnologías')" @click="cienciaAbierta = true">
+          <span aria-hidden="true">🔬</span><span class="btn-texto">{{ tr('Ciencia') }}</span>
         </button>
-        <button v-if="esJefeGobierno && hayGobierno" class="btn-panel" title="Gobierno" @click="gobiernoAbierto = true">
-          <span aria-hidden="true">🏛️</span><span class="btn-texto">Gobierno</span><span v-if="avisosGobierno" class="insignia-aviso">{{ avisosGobierno }}</span>
+        <button v-if="esJefeGobierno && hayGobierno" class="btn-panel" :title="tr('Gobierno')" @click="gobiernoAbierto = true">
+          <span aria-hidden="true">🏛️</span><span class="btn-texto">{{ tr('Gobierno') }}</span><span v-if="avisosGobierno" class="insignia-aviso">{{ avisosGobierno }}</span>
         </button>
-        <button v-else-if="esJefeGobierno && vista.reglas?.moneda !== false" class="btn-panel" title="Moneda" @click="gobiernoAbierto = true">
-          <span aria-hidden="true">💰</span><span class="btn-texto">Moneda</span>
+        <button v-else-if="esJefeGobierno && vista.reglas?.moneda !== false" class="btn-panel" :title="tr('Moneda')" @click="gobiernoAbierto = true">
+          <span aria-hidden="true">💰</span><span class="btn-texto">{{ tr('Moneda') }}</span>
         </button>
-        <button v-if="esJefeEstado && vista.reglas?.alianzas !== false" class="btn-panel" title="Alianzas" @click="alianzasAbierto = true">
-          <span aria-hidden="true">🤝</span><span class="btn-texto">Alianzas</span><span v-if="propuestasRecibidas" class="insignia-aviso">{{ propuestasRecibidas }}</span>
+        <button v-if="esJefeEstado && vista.reglas?.alianzas !== false" class="btn-panel" :title="tr('Alianzas')" @click="alianzasAbierto = true">
+          <span aria-hidden="true">🤝</span><span class="btn-texto">{{ tr('Alianzas') }}</span><span v-if="propuestasRecibidas" class="insignia-aviso">{{ propuestasRecibidas }}</span>
         </button>
-        <button class="btn-panel" title="Manual de Instrucciones" @click="ayudaAbierta = true">
-          <span aria-hidden="true">ℹ️</span><span class="btn-texto">Manual</span>
+        <button class="btn-panel" :title="tr('Manual de Instrucciones')" @click="ayudaAbierta = true">
+          <span aria-hidden="true">ℹ️</span><span class="btn-texto">{{ tr('Manual') }}</span>
         </button>
-        <button class="btn-panel btn-salir" title="Salir de la partida" @click="salidaAbierta = true">
-          <span aria-hidden="true">🚪</span><span class="btn-texto">Salir</span>
+        <button class="btn-panel btn-salir" :title="tr('Salir de la partida')" @click="salidaAbierta = true">
+          <span aria-hidden="true">🚪</span><span class="btn-texto">{{ tr('Salir') }}</span>
         </button>
       </div>
 
@@ -747,9 +748,9 @@ onUnmounted(() => {
         />
 
         <aside v-if="ciudadesAbierto" class="panel-flotante panel-ciudades">
-          <h3>Mis ciudades</h3>
+          <h3>{{ tr('Mis ciudades') }}</h3>
           <p v-if="misCiudades.length === 0" class="panel-vacio">
-            Todavía no tenés ciudades.
+            {{ tr('Todavía no tenés ciudades.') }}
           </p>
           <button
             v-for="ciudad in misCiudades"
@@ -758,12 +759,12 @@ onUnmounted(() => {
             @click="irACiudad(ciudad)"
           >
             <span>{{ ciudad.nombre }}</span>
-            <small>nivel {{ ciudad.nivel }}</small>
+            <small>{{ tr('nivel {0}', [ciudad.nivel]) }}</small>
           </button>
         </aside>
 
         <div v-if="cronicaAbierta && narrativas.length" class="panel-flotante panel-cronica">
-          <button class="cerrar-cronica" title="Ocultar la crónica" aria-label="Ocultar la crónica" @click="cronicaAbierta = false">✕</button>
+          <button class="cerrar-cronica" :title="tr('Ocultar la crónica')" :aria-label="tr('Ocultar la crónica')" @click="cronicaAbierta = false">✕</button>
           <MapRoundLog :narrativas="narrativas" />
         </div>
 
@@ -794,25 +795,25 @@ onUnmounted(() => {
       @salir="salir"
     />
 
-    <MapDialogo :abierto="salidaAbierta" titulo="¿Salir de la partida?" @cerrar="salidaAbierta = false">
+    <MapDialogo :abierto="salidaAbierta" :titulo="tr('¿Salir de la partida?')" @cerrar="salidaAbierta = false">
       <p class="salida-aviso">
-        Vas a volver al menú para crear o unirte a otra partida.
+        {{ tr('Vas a volver al menú para crear o unirte a otra partida.') }}
       </p>
       <p class="salida-aviso salida-fuerte">
-        No hay vuelta atrás: abandonás esta partida y los demás siguen jugando sin vos.
+        {{ tr('No hay vuelta atrás: abandonás esta partida y los demás siguen jugando sin vos.') }}
       </p>
-      <button class="btn-primario btn-peligro" @click="confirmarSalida">Sí, salir</button>
+      <button class="btn-primario btn-peligro" @click="confirmarSalida">{{ tr('Sí, salir') }}</button>
     </MapDialogo>
 
-    <MapDialogo :abierto="temaAbierto" titulo="Apariencia y sonido" @cerrar="temaAbierto = false">
+    <MapDialogo :abierto="temaAbierto" :titulo="tr('Apariencia y sonido')" @cerrar="temaAbierto = false">
       <MapTema />
       <label class="opcion-sonido">
         <input v-model="sonidoTurno" type="checkbox">
-        Sonido y vibración cuando te toca
+        {{ tr('Sonido y vibración cuando te toca') }}
       </label>
     </MapDialogo>
 
-    <MapDialogo :abierto="ciudadanoAbierto" titulo="Tu vida de ciudadano" @cerrar="ciudadanoAbierto = false">
+    <MapDialogo :abierto="ciudadanoAbierto" :titulo="tr('Tu vida de ciudadano')" @cerrar="ciudadanoAbierto = false">
       <MapCiudadano
         :vista="vista"
         :jugador-id="jugadorId"
@@ -821,7 +822,7 @@ onUnmounted(() => {
       />
     </MapDialogo>
 
-    <MapDialogo :abierto="culturaAbierta" titulo="Rasgos culturales" @cerrar="culturaAbierta = false">
+    <MapDialogo :abierto="culturaAbierta" :titulo="tr('Rasgos culturales')" @cerrar="culturaAbierta = false">
       <MapCultura
         :constantes="constantes"
         :recursos="recursosPropios"
@@ -831,7 +832,7 @@ onUnmounted(() => {
       />
     </MapDialogo>
 
-    <MapDialogo :abierto="cienciaAbierta" titulo="Tecnologías" @cerrar="cienciaAbierta = false">
+    <MapDialogo :abierto="cienciaAbierta" :titulo="tr('Tecnologías')" @cerrar="cienciaAbierta = false">
       <MapCiencia
         :constantes="constantes"
         :recursos="recursosPropios"
@@ -841,7 +842,7 @@ onUnmounted(() => {
       />
     </MapDialogo>
 
-    <MapDialogo :abierto="gobiernoAbierto" :titulo="hayGobierno ? 'Gobierno' : 'Moneda'" @cerrar="gobiernoAbierto = false">
+    <MapDialogo :abierto="gobiernoAbierto" :titulo="hayGobierno ? tr('Gobierno') : tr('Moneda')" @cerrar="gobiernoAbierto = false">
       <MapGobiernoPanel
         v-if="gobiernoAbierto"
         :vista="vista"
@@ -866,29 +867,28 @@ onUnmounted(() => {
       />
     </MapDialogo>
 
-    <MapDialogo :abierto="maquinaAbierta" titulo="Sumar una máquina" @cerrar="maquinaAbierta = false">
+    <MapDialogo :abierto="maquinaAbierta" :titulo="tr('Sumar una máquina')" @cerrar="maquinaAbierta = false">
       <p class="salida-aviso">
-        Entra una civilización nueva manejada por la máquina, con su capital en la tierra libre más
-        alejada de todos. Arranca de cero, así que si la partida va avanzada llega de atrás.
+        {{ tr('Entra una civilización nueva manejada por la máquina, con su capital en la tierra libre más alejada de todos. Arranca de cero, así que si la partida va avanzada llega de atrás.') }}
       </p>
       <label class="campo-maquina">
-        Dificultad
+        {{ tr('Dificultad') }}
         <select v-model="dificultadMaquina">
           <option v-for="d in constantes.dificultadesIA || []" :key="d.tipo" :value="d.tipo">{{ d.nombre }}</option>
         </select>
       </label>
-      <button class="btn-primario" @click="sumarMaquina">Sumar</button>
+      <button class="btn-primario" @click="sumarMaquina">{{ tr('Sumar') }}</button>
     </MapDialogo>
 
-    <MapDialogo v-if="vista?.reglas?.alianzas !== false" :abierto="alianzasAbierto" titulo="Alianzas" @cerrar="alianzasAbierto = false; avisoAlianza = ''">
+    <MapDialogo v-if="vista?.reglas?.alianzas !== false" :abierto="alianzasAbierto" :titulo="tr('Alianzas')" @cerrar="alianzasAbierto = false; avisoAlianza = ''">
       <MapAlianzas :vista="vista" :jugador-id="jugadorId" :aviso="avisoAlianza" @accion="onAccionAlianza" />
     </MapDialogo>
 
-    <MapDialogo :abierto="ayudaAbierta" titulo="Manual de Instrucciones" @cerrar="ayudaAbierta = false">
+    <MapDialogo :abierto="ayudaAbierta" :titulo="tr('Manual de Instrucciones')" @cerrar="ayudaAbierta = false">
       <MapAyuda :constantes="constantes" :config="vista?.config" :reglas="vista?.reglas" />
     </MapDialogo>
 
-    <MapDialogo :abierto="edificioMenuAbierto !== null" :titulo="edificioMenuAbierto ? tileEn(edificioMenuAbierto.x, edificioMenuAbierto.y)?.ciudad?.nombre || 'Ciudad' : 'Ciudad'" @cerrar="cerrarMenuEdificio">
+    <MapDialogo :abierto="edificioMenuAbierto !== null" :titulo="edificioMenuAbierto ? tileEn(edificioMenuAbierto.x, edificioMenuAbierto.y)?.ciudad?.nombre || tr('Ciudad') : tr('Ciudad')" @cerrar="cerrarMenuEdificio">
       <MapCiudadMenu
         v-if="edificioMenuAbierto"
         :vista="vista"
@@ -904,44 +904,43 @@ onUnmounted(() => {
       />
     </MapDialogo>
 
-    <MapDialogo :abierto="fundarAbierto !== null" titulo="Fundar ciudad" @cerrar="fundarAbierto = null">
+    <MapDialogo :abierto="fundarAbierto !== null" :titulo="tr('Fundar ciudad')" @cerrar="fundarAbierto = null">
       <input
         v-model="nombreCiudad"
         class="entrada-nombre"
-        placeholder="Nombre de la ciudad"
+        :placeholder="tr('Nombre de la ciudad')"
         @keyup.enter="confirmarFundar"
       >
-      <small class="costo-fundar">Costo: {{ textoCostoCiudad }}</small>
+      <small class="costo-fundar">{{ tr('Costo: {0}', [textoCostoCiudad]) }}</small>
       <!-- El boton se deshabilita por dos motivos distintos y antes solo se explicaba
            uno: sin el aviso del nombre vacio, el jugador cree que le faltan recursos. -->
       <em v-if="faltaParaFundar" class="motivo-fundar">{{ faltaParaFundar }}</em>
-      <em v-else-if="!nombreCiudad.trim()" class="motivo-fundar">poné un nombre para la ciudad</em>
+      <em v-else-if="!nombreCiudad.trim()" class="motivo-fundar">{{ tr('poné un nombre para la ciudad') }}</em>
       <button class="btn-primario" :disabled="!nombreCiudad.trim() || !puedeFundar" @click="confirmarFundar">
-        Fundar
+        {{ tr('Fundar') }}
       </button>
     </MapDialogo>
 
-    <MapDialogo :abierto="ataqueAbierto !== null" titulo="Atacar" @cerrar="ataqueAbierto = null">
+    <MapDialogo :abierto="ataqueAbierto !== null" :titulo="tr('Atacar')" @cerrar="ataqueAbierto = null">
       <div v-if="ataqueAbierto" class="ataque">
         <p class="ataque-linea">
-          <strong>Tu ejército</strong>
+          <strong>{{ tr('Tu ejército') }}</strong>
           <span>{{ tileEn(ataqueAbierto.desde.x, ataqueAbierto.desde.y)?.ejercito?.tipo }}</span>
         </p>
         <p class="ataque-linea">
-          <strong>Defensor</strong>
+          <strong>{{ tr('Defensor') }}</strong>
           <span>{{ textoDefensor }}</span>
         </p>
         <p class="ataque-nota">
-          Terreno del defensor:
-          {{ tileEn(ataqueAbierto.hasta.x, ataqueAbierto.hasta.y)?.terreno }}
+          {{ tr('Terreno del defensor: {0}', [tileEn(ataqueAbierto.hasta.x, ataqueAbierto.hasta.y)?.terreno]) }}
           <span v-if="tileEn(ataqueAbierto.hasta.x, ataqueAbierto.hasta.y)?.ciudad">
-            · la ciudad suma defensa
+            {{ ' ' + tr('· la ciudad suma defensa') }}
           </span>
         </p>
         <p v-if="soldadoEnCiudad" class="ataque-nota">
-          El golpe cae sobre el soldado: la ciudad no pierde vida hasta que lo derrotes.
+          {{ tr('El golpe cae sobre el soldado: la ciudad no pierde vida hasta que lo derrotes.') }}
         </p>
-        <button class="btn-primario" @click="confirmarAtaque">Atacar</button>
+        <button class="btn-primario" @click="confirmarAtaque">{{ tr('Atacar') }}</button>
       </div>
     </MapDialogo>
   </div>

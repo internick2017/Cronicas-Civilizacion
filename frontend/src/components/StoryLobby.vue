@@ -4,7 +4,7 @@
     <!-- ==================== WAITING ROOM VIEW ==================== -->
     <div v-if="lobbyView === 'waiting'" class="waiting-room-view">
       <div class="lobby-header">
-        <h1>📚 Crónicas de Civilización</h1>
+        <h1>{{ tr('📚 Crónicas de Civilización') }}</h1>
         <p class="subtitle">{{ hostedSession?.title }}</p>
       </div>
 
@@ -12,15 +12,15 @@
         <!-- Room Code -->
         <div class="room-code-panel">
           <div class="room-code">
-            <p>Comparte este código:</p>
+            <p>{{ tr('Comparte este código:') }}</p>
             <strong class="code">{{ hostedSession?.code }}</strong>
-            <p class="hint">En el celular: http://{{ lanHint }}:5173 → "Unirse" → código</p>
+            <p class="hint">{{ tr('En el celular: {0}, "Unirse" y el código', [lanHint]) }}</p>
           </div>
         </div>
 
         <!-- Player list -->
         <div class="waiting-players-panel">
-          <h3>👥 Jugadores ({{ hostedSession?.players?.length || 0 }}/{{ hostedSession?.maxPlayers }})</h3>
+          <h3>{{ tr('👥 Jugadores ({0}/{1})', [hostedSession?.players?.length || 0, hostedSession?.maxPlayers]) }}</h3>
           <div class="waiting-players-list">
             <div
               v-for="player in hostedSession?.players"
@@ -29,8 +29,8 @@
               :class="{ 'is-host': player.id === hostedPlayer?.id }"
             >
               <span class="player-name-item">{{ player.name }}</span>
-              <span v-if="player.id === hostedPlayer?.id" class="host-badge">Anfitrión</span>
-              <span v-else-if="player.id === hostedSession?.settings?.companeroId" class="host-badge">🤖 Compañero</span>
+              <span v-if="player.id === hostedPlayer?.id" class="host-badge">{{ tr('Anfitrión') }}</span>
+              <span v-else-if="player.id === hostedSession?.settings?.companeroId" class="host-badge">{{ tr('🤖 Compañero') }}</span>
             </div>
             <!-- Empty slots -->
             <div
@@ -38,7 +38,7 @@
               :key="`empty-${n}`"
               class="waiting-player-card empty-slot"
             >
-              <span class="player-name-item">Esperando jugador...</span>
+              <span class="player-name-item">{{ tr('Esperando jugador...') }}</span>
             </div>
           </div>
         </div>
@@ -47,18 +47,18 @@
         <div class="waiting-actions">
           <div v-if="startError" class="start-error">⚠️ {{ startError }}</div>
           <p v-if="(hostedSession?.players?.length || 0) < 2" class="start-hint">
-            Se necesitan al menos 2 jugadores para comenzar.
+            {{ tr('Se necesitan al menos 2 jugadores para comenzar.') }}
           </p>
           <button
             @click="startSession"
             :disabled="(hostedSession?.players?.length || 0) < 2 || isStarting"
             class="create-btn"
           >
-            <span v-if="!isStarting">🚀 Comenzar</span>
-            <span v-else class="loading-text">Iniciando...</span>
+            <span v-if="!isStarting">{{ tr('🚀 Comenzar') }}</span>
+            <span v-else class="loading-text">{{ tr('Iniciando...') }}</span>
           </button>
           <button @click="cancelWaiting" class="cancel-btn" style="margin-top: 10px;">
-            ← Volver al lobby
+            {{ tr('← Volver al lobby') }}
           </button>
         </div>
       </div>
@@ -67,21 +67,21 @@
     <!-- ==================== NON-HOST WAITING VIEW ==================== -->
     <div v-else-if="lobbyView === 'waiting-guest'" class="waiting-room-view">
       <div class="lobby-header">
-        <h1>📚 Crónicas de Civilización</h1>
+        <h1>{{ tr('📚 Crónicas de Civilización') }}</h1>
         <p class="subtitle">{{ guestSession?.title }}</p>
       </div>
 
       <div class="waiting-content">
         <div class="room-code-panel">
           <div class="room-code">
-            <p>Sala unida — código:</p>
+            <p>{{ tr('Sala unida, código:') }}</p>
             <strong class="code">{{ guestSession?.code }}</strong>
-            <p class="hint">Esperando que el anfitrión comience la partida...</p>
+            <p class="hint">{{ tr('Esperando que el anfitrión comience la partida...') }}</p>
           </div>
         </div>
 
         <div class="waiting-players-panel">
-          <h3>👥 Jugadores ({{ guestSession?.players?.length || 0 }}/{{ guestSession?.maxPlayers }})</h3>
+          <h3>{{ tr('👥 Jugadores ({0}/{1})', [guestSession?.players?.length || 0, guestSession?.maxPlayers]) }}</h3>
           <div class="waiting-players-list">
             <div
               v-for="(player, idx) in guestSession?.players"
@@ -90,23 +90,23 @@
               :class="{ 'is-host': idx === 0, 'is-me': player.id === guestPlayer?.id }"
             >
               <span class="player-name-item">{{ player.name }}</span>
-              <span v-if="idx === 0" class="host-badge">Anfitrión</span>
-              <span v-if="player.id === guestPlayer?.id" class="you-badge">Tú</span>
+              <span v-if="idx === 0" class="host-badge">{{ tr('Anfitrión') }}</span>
+              <span v-if="player.id === guestPlayer?.id" class="you-badge">{{ tr('Tú') }}</span>
             </div>
             <div
               v-for="n in guestEmptySlots"
               :key="`empty-${n}`"
               class="waiting-player-card empty-slot"
             >
-              <span class="player-name-item">Esperando jugador...</span>
+              <span class="player-name-item">{{ tr('Esperando jugador...') }}</span>
             </div>
           </div>
         </div>
 
         <div class="waiting-actions">
-          <p class="start-hint">El anfitrión iniciará la partida cuando todos estén listos.</p>
+          <p class="start-hint">{{ tr('El anfitrión iniciará la partida cuando todos estén listos.') }}</p>
           <button @click="cancelGuestWaiting" class="cancel-btn" style="margin-top: 10px;">
-            ← Volver al lobby
+            {{ tr('← Volver al lobby') }}
           </button>
         </div>
       </div>
@@ -115,43 +115,43 @@
     <!-- ==================== MAIN LOBBY VIEW ==================== -->
     <div v-else>
       <div class="lobby-header">
-        <h1>📚 Crónicas de Civilización</h1>
-        <p class="subtitle">Crea historias épicas colaborativas con tu familia</p>
+        <h1>{{ tr('📚 Crónicas de Civilización') }}</h1>
+        <p class="subtitle">{{ tr('Crea historias épicas colaborativas con tu familia') }}</p>
       </div>
 
       <div class="lobby-content">
         <!-- Create Session Section -->
         <div class="create-section">
-          <h2>🎭 Crear Nueva Historia</h2>
+          <h2>{{ tr('🎭 Crear Nueva Historia') }}</h2>
           <div class="create-form">
             <div class="form-group">
-              <label for="hostNameInput">Tu nombre:</label>
+              <label for="hostNameInput">{{ tr('Tu nombre:') }}</label>
               <input
                 id="hostNameInput"
                 v-model="hostName"
                 type="text"
-                placeholder="¿Cómo te llamas?"
+                :placeholder="tr('¿Cómo te llamas?')"
                 maxlength="30"
               />
             </div>
 
             <div class="form-group">
-              <label for="sessionTitle">Título de la Historia:</label>
+              <label for="sessionTitle">{{ tr('Título de la Historia:') }}</label>
               <input
                 id="sessionTitle"
                 v-model="newSession.title"
                 type="text"
-                placeholder="Ej: La Búsqueda del Tesoro Perdido"
+                :placeholder="tr('Ej: La Búsqueda del Tesoro Perdido')"
                 maxlength="100"
               />
             </div>
 
             <div class="form-group">
-              <label for="sessionDescription">Descripción:</label>
+              <label for="sessionDescription">{{ tr('Descripción:') }}</label>
               <textarea
                 id="sessionDescription"
                 v-model="newSession.description"
-                placeholder="Describe brevemente el tema o ambientación de tu historia..."
+                :placeholder="tr('Describe brevemente el tema o ambientación de tu historia...')"
                 rows="3"
                 maxlength="300"
               ></textarea>
@@ -159,105 +159,106 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="maxPlayers">Máximo de Jugadores:</label>
+                <label for="maxPlayers">{{ tr('Máximo de Jugadores:') }}</label>
                 <select id="maxPlayers" v-model="newSession.maxPlayers">
-                  <option value="2">2 jugadores</option>
-                  <option value="3">3 jugadores</option>
-                  <option value="4">4 jugadores</option>
-                  <option value="5">5 jugadores</option>
-                  <option value="6">6 jugadores</option>
+                  <option value="2">{{ tr('2 jugadores') }}</option>
+                  <option value="3">{{ tr('3 jugadores') }}</option>
+                  <option value="4">{{ tr('4 jugadores') }}</option>
+                  <option value="5">{{ tr('5 jugadores') }}</option>
+                  <option value="6">{{ tr('6 jugadores') }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="genre">Género:</label>
+                <label for="genre">{{ tr('Género:') }}</label>
                 <select id="genre" v-model="newSession.settings.genre">
-                  <option value="fantasy">Fantasía</option>
-                  <option value="historical">Histórico</option>
-                  <option value="sci-fi">Ciencia Ficción</option>
-                  <option value="mystery">Misterio</option>
-                  <option value="sports-sim">Deportes (Simulación)</option>
+                  <option value="fantasy">{{ tr('Fantasía') }}</option>
+                  <option value="historical">{{ tr('Histórico') }}</option>
+                  <option value="sci-fi">{{ tr('Ciencia Ficción') }}</option>
+                  <option value="mystery">{{ tr('Misterio') }}</option>
+                  <option value="sports-sim">{{ tr('Deportes (Simulación)') }}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="language">Idioma de la narración</label>
+                <label for="language">{{ tr('Idioma de la narración') }}</label>
                 <select id="language" v-model="newSession.settings.language">
-                  <option value="es">Español</option>
-                  <option value="pt">Português</option>
+                  <option value="es">{{ tr('Español') }}</option>
+                  <option value="pt">{{ tr('Português') }}</option>
+                  <option value="en">{{ tr('English') }}</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="mode">Estilo de narración</label>
+              <label for="mode">{{ tr('Estilo de narración') }}</label>
               <select id="mode" v-model="newSession.settings.mode">
-                <option value="narrador-activo">🎭 Narrador Activo — la IA propone, ustedes reaccionan</option>
-                <option value="colaborativo">✍️ Colaborativo — ustedes proponen, la IA integra</option>
+                <option value="narrador-activo">{{ tr('🎭 Narrador Activo: el narrador propone, ustedes reaccionan') }}</option>
+                <option value="colaborativo">{{ tr('✍️ Colaborativo: ustedes proponen, el narrador integra') }}</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="narrador">Narrador</label>
+              <label for="narrador">{{ tr('Narrador') }}</label>
               <select id="narrador" v-model="newSession.settings.narrador">
-                <option value="local">📖 Local — escribe con lo que ustedes escriben, sin internet ni IA</option>
-                <option value="gemini">✨ Gemini — IA externa (si no responde, narra el local)</option>
+                <option value="local">{{ tr('📖 Local: escribe con lo que ustedes escriben, sin internet ni IA') }}</option>
+                <option value="gemini">{{ tr('✨ Gemini: IA externa (si no responde, narra el local)') }}</option>
               </select>
             </div>
             <div class="form-group">
               <label for="companeroIA" class="check-label">
                 <input id="companeroIA" type="checkbox" v-model="newSession.settings.companeroIA" />
-                Jugar con la máquina: un compañero atrevido que mete líos
+                {{ tr('Jugar con la máquina: un compañero atrevido que mete líos') }}
               </label>
             </div>
             <div class="form-group">
-              <label for="duration">Duración</label>
+              <label for="duration">{{ tr('Duración') }}</label>
               <select id="duration" v-model="newSession.settings.maxRounds">
-                <option :value="null">Libre — el anfitrión decide cuándo terminar</option>
-                <option :value="8">Corta — 8 rondas</option>
-                <option :value="15">Media — 15 rondas</option>
+                <option :value="null">{{ tr('Libre: el anfitrión decide cuándo terminar') }}</option>
+                <option :value="8">{{ tr('Corta: 8 rondas') }}</option>
+                <option :value="15">{{ tr('Media: 15 rondas') }}</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="turnMode">Modo de escritura</label>
+              <label for="turnMode">{{ tr('Modo de escritura') }}</label>
               <select id="turnMode" v-model="newSession.settings.turnMode">
-                <option value="sequential">🔁 Por turnos — uno escribe a la vez</option>
-                <option value="simultaneous">⚡ Simultáneo — todos escriben a la vez</option>
+                <option value="sequential">{{ tr('🔁 Por turnos: uno escribe a la vez') }}</option>
+                <option value="simultaneous">{{ tr('⚡ Simultáneo: todos escriben a la vez') }}</option>
               </select>
             </div>
 
             <button @click="createSession" :disabled="!canCreateSession || isCreating" class="create-btn">
-              <span v-if="!isCreating">🚀 Crear Historia</span>
-              <span v-else class="loading-text">Creando...</span>
+              <span v-if="!isCreating">{{ tr('🚀 Crear Historia') }}</span>
+              <span v-else class="loading-text">{{ tr('Creando...') }}</span>
             </button>
           </div>
         </div>
 
         <!-- Join Section -->
         <div class="join-section">
-          <h2>👥 Unirse a una Historia</h2>
+          <h2>{{ tr('👥 Unirse a una Historia') }}</h2>
 
           <!-- Join by code -->
           <div class="join-by-code">
-            <h3>Unirse por código</h3>
+            <h3>{{ tr('Unirse por código') }}</h3>
             <div class="form-group">
-              <label for="joinCode">Código de sala (5 letras):</label>
+              <label for="joinCode">{{ tr('Código de sala (5 letras):') }}</label>
               <input
                 id="joinCode"
                 v-model="joinCode"
                 type="text"
-                placeholder="ABCDE"
+                :placeholder="tr('ABCDE')"
                 maxlength="5"
                 @input="joinCode = joinCode.toUpperCase()"
                 class="code-input"
               />
             </div>
             <div class="form-group">
-              <label for="playerName">Tu nombre:</label>
+              <label for="playerName">{{ tr('Tu nombre:') }}</label>
               <input
                 id="playerName"
                 v-model="joinName"
                 type="text"
-                placeholder="Ej: María"
+                :placeholder="tr('Ej: María')"
                 maxlength="50"
               />
             </div>
@@ -267,31 +268,31 @@
               :disabled="!canJoinByCode || isJoining"
               class="create-btn"
             >
-              <span v-if="!isJoining">🎯 Unirse</span>
-              <span v-else class="loading-text">Uniéndose...</span>
+              <span v-if="!isJoining">{{ tr('🎯 Unirse') }}</span>
+              <span v-else class="loading-text">{{ tr('Uniéndose...') }}</span>
             </button>
           </div>
 
           <!-- Active Sessions (secondary display) -->
           <div v-if="activeSessions.length > 0" class="sessions-list">
-            <h3>Historias activas</h3>
+            <h3>{{ tr('Historias activas') }}</h3>
             <div class="session-cards">
               <div v-for="session in activeSessions" :key="session.id" class="session-card">
                 <div class="session-header">
                   <h4>{{ session.title }}</h4>
                   <div class="session-meta">
-                    <span class="player-count">{{ session.playerCount }}/{{ session.maxPlayers }} jugadores</span>
-                    <span class="turn-number">Turno {{ session.turnNumber }}</span>
+                    <span class="player-count">{{ tr('{0}/{1} jugadores', [session.playerCount, session.maxPlayers]) }}</span>
+                    <span class="turn-number">{{ tr('Turno {0}', [session.turnNumber]) }}</span>
                   </div>
                 </div>
-                <p class="session-description">{{ session.description }}</p>
+                <p class="session-description">{{ trServidor(session.description) }}</p>
                 <div class="session-stats">
                   <div class="stat">
-                    <span class="stat-label">Entradas:</span>
+                    <span class="stat-label">{{ tr('Entradas:') }}</span>
                     <span class="stat-value">{{ session.storyLength }}</span>
                   </div>
                   <div class="stat">
-                    <span class="stat-label">Creada:</span>
+                    <span class="stat-label">{{ tr('Creada:') }}</span>
                     <span class="stat-value">{{ formatDate(session.createdAt) }}</span>
                   </div>
                 </div>
@@ -301,7 +302,7 @@
                   :disabled="isJoining"
                   class="resume-btn"
                 >
-                  🔄 Reanudar
+                  {{ tr('🔄 Reanudar') }}
                 </button>
               </div>
             </div>
@@ -310,8 +311,8 @@
           <!-- No active sessions -->
           <div v-else class="no-sessions">
             <div class="no-sessions-icon">📖</div>
-            <h3>No hay historias activas</h3>
-            <p>Crea la primera historia o únete con un código</p>
+            <h3>{{ tr('No hay historias activas') }}</h3>
+            <p>{{ tr('Crea la primera historia o únete con un código') }}</p>
           </div>
         </div>
       </div>
@@ -328,6 +329,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { LOCALE, idioma, tr, trServidor } from '../i18n/idioma.js'
 
 const emit = defineEmits(['session-created', 'session-joined', 'error'])
 
@@ -351,7 +353,7 @@ const newSession = ref({
   maxPlayers: 4,
   settings: {
     genre: 'fantasy',
-    language: 'es',
+    language: idioma,
     mode: 'narrador-activo',
     maxRounds: null,
     turnMode: 'sequential',
@@ -375,7 +377,7 @@ const joinName = ref('')
 const joinError = ref('')
 
 // ── LAN hint ─────────────────────────────────────────────────────────────────
-const lanHint = window.location.hostname
+const lanHint = window.location.origin
 
 // ── polling ───────────────────────────────────────────────────────────────────
 let pollInterval = null
@@ -423,7 +425,7 @@ const isPlayerInSession = (sessionId) => {
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
-  return date.toLocaleDateString('es-ES', {
+  return date.toLocaleDateString(LOCALE, {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
@@ -469,7 +471,7 @@ const createSession = async () => {
     })
 
     const result = await response.json()
-    if (!result.success) throw new Error(result.message || 'Error al crear la sesión')
+    if (!result.success) throw new Error(trServidor(result.message) || tr('Error al crear la sesión'))
 
     const createdSession = result.data
 
@@ -483,7 +485,7 @@ const createSession = async () => {
 
     // I5: if auto-join failed, surface a clear error and stay in lobby
     if (!joinResult.success) {
-      errorMessage.value = `La sala se creó pero no pudiste entrar — intenta unirte con el código ${createdSession.code}`
+      errorMessage.value = tr('La sala se creó pero no pudiste entrar: intenta unirte con el código {0}', [createdSession.code])
       emit('error', errorMessage.value)
       return
     }
@@ -503,7 +505,7 @@ const createSession = async () => {
       title: '',
       description: '',
       maxPlayers: 4,
-      settings: { genre: 'fantasy', language: 'es', mode: 'narrador-activo', maxRounds: null, narrador: 'local', companeroIA: false }
+      settings: { genre: 'fantasy', language: idioma, mode: 'narrador-activo', maxRounds: null, narrador: 'local', companeroIA: false }
     }
 
     lobbyView.value = 'waiting'
@@ -512,7 +514,7 @@ const createSession = async () => {
 
   } catch (error) {
     console.error('Error creating session:', error)
-    errorMessage.value = error.message || 'Error al crear la sesión'
+    errorMessage.value = error.message || tr('Error al crear la sesión')
     emit('error', error.message)
   } finally {
     isCreating.value = false
@@ -547,7 +549,7 @@ const startWaitingPoll = (role) => {
         waitingPollFailures++
         if (waitingPollFailures >= WAITING_POLL_MAX_FAILURES) {
           stopWaitingPoll()
-          errorMessage.value = 'Se perdió la conexión con la sala'
+          errorMessage.value = tr('Se perdió la conexión con la sala')
           hostedSession.value = null
           hostedPlayer.value = null
           startError.value = ''
@@ -570,7 +572,7 @@ const startWaitingPoll = (role) => {
         waitingPollFailures++
         if (waitingPollFailures >= WAITING_POLL_MAX_FAILURES) {
           stopWaitingPoll()
-          errorMessage.value = 'Se perdió la conexión con la sala'
+          errorMessage.value = tr('Se perdió la conexión con la sala')
           guestSession.value = null
           guestPlayer.value = null
           lobbyView.value = 'lobby'
@@ -595,7 +597,7 @@ const startSession = async () => {
     const result = await response.json()
 
     if (!result.success) {
-      startError.value = result.message || 'No se pudo iniciar la sesión'
+      startError.value = trServidor(result.message) || tr('No se pudo iniciar la sesión')
       return
     }
 
@@ -606,7 +608,7 @@ const startSession = async () => {
 
   } catch (error) {
     console.error('Error starting session:', error)
-    startError.value = error.message || 'Error al iniciar la sesión'
+    startError.value = error.message || tr('Error al iniciar la sesión')
   } finally {
     isStarting.value = false
   }
@@ -642,20 +644,20 @@ const joinByCode = async () => {
     // Step 1: look up session by code
     const lookupResponse = await fetch(`/api/narrative/sessions/code/${joinCode.value.trim()}`)
     if (lookupResponse.status === 404) {
-      joinError.value = 'Sala no encontrada'
+      joinError.value = tr('Sala no encontrada')
       return
     }
     if (lookupResponse.status === 429) {
-      joinError.value = 'El servidor está ocupado — espera unos segundos y reintenta'
+      joinError.value = tr('El servidor está ocupado: espera unos segundos y reintenta')
       return
     }
     if (!lookupResponse.ok) {
-      joinError.value = 'No se pudo conectar — reintenta'
+      joinError.value = tr('No se pudo conectar: reintenta')
       return
     }
     const lookupResult = await lookupResponse.json()
     if (!lookupResult.success) {
-      joinError.value = lookupResult.message || 'No se pudo conectar — reintenta'
+      joinError.value = trServidor(lookupResult.message) || tr('No se pudo conectar: reintenta')
       return
     }
     const foundSession = lookupResult.data
@@ -669,7 +671,7 @@ const joinByCode = async () => {
     const joinResult = await joinResponse.json()
 
     if (!joinResult.success) {
-      joinError.value = joinResult.message || 'Error al unirse'
+      joinError.value = trServidor(joinResult.message) || tr('Error al unirse')
       return
     }
 
@@ -696,7 +698,7 @@ const joinByCode = async () => {
 
   } catch (error) {
     console.error('Error joining by code:', error)
-    joinError.value = error.message || 'Error al unirse'
+    joinError.value = error.message || tr('Error al unirse')
   } finally {
     isJoining.value = false
   }
@@ -710,28 +712,28 @@ const resumeSession = async (sessionId) => {
 
     const savedPlayer = localStorage.getItem('cronicas-player')
     const savedSession = localStorage.getItem('cronicas-session')
-    if (!savedPlayer || !savedSession) throw new Error('No se encontraron datos de sesión guardados')
+    if (!savedPlayer || !savedSession) throw new Error(tr('No se encontraron datos de sesión guardados'))
 
     const player = JSON.parse(savedPlayer)
     const session = JSON.parse(savedSession)
-    if (session.id !== sessionId) throw new Error('La sesión guardada no coincide')
+    if (session.id !== sessionId) throw new Error(tr('La sesión guardada no coincide'))
 
     const response = await fetch(`/api/narrative/sessions/${sessionId}`)
     const result = await response.json()
-    if (!result.success) throw new Error(result.message || 'Sesión no encontrada')
+    if (!result.success) throw new Error(trServidor(result.message) || tr('Sesión no encontrada'))
 
     const playerInSession = result.data.players?.some(p => p.id === player.id)
     if (!playerInSession) {
       localStorage.removeItem('cronicas-player')
       localStorage.removeItem('cronicas-session')
-      throw new Error('Ya no eres parte de esta sesión')
+      throw new Error(tr('Ya no eres parte de esta sesión'))
     }
 
     emit('session-joined', { session: result.data, player })
 
   } catch (error) {
     console.error('Error resuming session:', error)
-    errorMessage.value = error.message || 'Error al reanudar la sesión'
+    errorMessage.value = error.message || tr('Error al reanudar la sesión')
     emit('error', error.message)
   } finally {
     isJoining.value = false

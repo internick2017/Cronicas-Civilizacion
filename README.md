@@ -282,7 +282,7 @@ Este proyecto está bajo la Licencia MIT.
 
 ## 🎯 Roadmap
 
-- [ ] **Múltiples idiomas**: Soporte para inglés y otros idiomas
+- [x] **Múltiples idiomas**: español, portugués e inglés (ver `frontend/src/i18n`)
 - [ ] **Imágenes generadas**: IA para ilustrar escenas
 - [ ] **Música de fondo**: Ambientación sonora
 - [ ] **Modo offline**: Jugar sin conexión

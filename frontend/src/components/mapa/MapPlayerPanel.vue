@@ -5,6 +5,7 @@ import { esSimultaneo, puedeJugar, yaTermino } from './turno.js'
 import { aliadosDe } from './alianzas.js'
 import { colorCssDeJugador } from '../../mapa/sprites.js'
 import MapClasificacion from './MapClasificacion.vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -45,15 +46,15 @@ const guardarPais = () => {
 // Solo para la etiqueta al lado del bot: los datos de balance de cada
 // dificultad (que hace mejor/peor) viven en el backend (/api/map/constantes),
 // esto es puramente el texto de presentacion.
-const NOMBRE_DIFICULTAD = { facil: 'fácil', normal: 'normal', dificil: 'difícil' }
+const NOMBRE_DIFICULTAD = { facil: tr('fácil'), normal: tr('normal'), dificil: tr('difícil') }
 
 // La raza de cada jugador sale de la vista (es publica); su nombre, icono y
 // bonos, de las constantes del backend. Una partida vieja no la trae: no se muestra nada.
 const razaDe = (jugador) => props.constantes?.razas?.find(r => r.tipo === jugador.raza) ?? null
 
 const NOMBRE_RECURSO = {
-  food: 'Comida', gold: 'Oro', wood: 'Madera',
-  stone: 'Piedra', science: 'Ciencia', culture: 'Cultura'
+  food: tr('Comida'), gold: tr('Oro'), wood: tr('Madera'),
+  stone: tr('Piedra'), science: tr('Ciencia'), culture: tr('Cultura')
 }
 
 // Lo que rinde cada recurso al cerrar el turno. Lo calcula el backend con la
@@ -70,8 +71,8 @@ const tituloRecurso = (recurso) => {
   const nombre = recurso === 'gold' && moneda.value ? moneda.value.nombre : NOMBRE_RECURSO[recurso] || recurso
   const porTurno = rinde(recurso)
   return porTurno
-    ? `${nombre}: +${porTurno} por turno`
-    : `${nombre}: no estás produciendo (solo rinde con ciudades y edificios que lo generen)`
+    ? tr('{0}: +{1} por turno', [nombre, porTurno])
+    : tr('{0}: no estás produciendo (solo rinde con ciudades y edificios que lo generen)', [nombre])
 }
 
 // Emoji viejos a proposito: 🪵 (madera) y 🪨 (piedra) son de Emoji 13 (2020) y la
@@ -119,18 +120,18 @@ const RECURSOS_ICONOS = {
 <template>
   <div class="player-panel">
     <div class="turno-actual">
-      <button class="btn-tema" title="Apariencia" aria-label="Apariencia" @click="emit('elegir-tema')">🎨</button>
-      <button class="btn-jugadores" :aria-expanded="jugadoresAbiertos" aria-label="Jugadores" @click="jugadoresAbiertos = !jugadoresAbiertos">
+      <button class="btn-tema" :title="tr('Apariencia')" :aria-label="tr('Apariencia')" @click="emit('elegir-tema')">🎨</button>
+      <button class="btn-jugadores" :aria-expanded="jugadoresAbiertos" :aria-label="tr('Jugadores')" @click="jugadoresAbiertos = !jugadoresAbiertos">
         👥 {{ vista.jugadores.length }}
       </button>
-      Ronda {{ vista.turno }}<span v-if="limiteRondas" class="limite"> / {{ limiteRondas }}</span>
+      {{ tr('Ronda {0}', [vista.turno]) }}<span v-if="limiteRondas" class="limite"> / {{ limiteRondas }}</span>
       <template v-if="simultaneo">
-        — <strong>juegan todos</strong>
-        <span v-if="puedeJugar(vista, jugadorId)" class="tu-turno">(te falta terminar)</span>
+        · <strong>{{ tr('juegan todos') }}</strong>
+        <span v-if="puedeJugar(vista, jugadorId)" class="tu-turno">{{ tr('(te falta terminar)') }}</span>
       </template>
       <template v-else>
-        — <strong>{{ jugadorActual?.nombre }}</strong>
-        <span v-if="jugadorActual?.id === jugadorId" class="tu-turno">(tu turno)</span>
+        · <strong>{{ jugadorActual?.nombre }}</strong>
+        <span v-if="jugadorActual?.id === jugadorId" class="tu-turno">{{ tr('(tu turno)') }}</span>
       </template>
     </div>
 
@@ -152,9 +153,9 @@ const RECURSOS_ICONOS = {
       </span>
     </div>
 
-    <div v-if="dominacion" class="dominacion" :title="`${misAliados.length ? 'Tu alianza controla' : 'Controlás'} ${dominacion.tiles} casillas de tierra. Se gana con el ${pct(metaDominacion)}% del mundo al que se puede llegar.`">
+    <div v-if="dominacion" class="dominacion" :title="tr('{0} {1} casillas de tierra. Se gana con el {2}% del mundo al que se puede llegar.', [misAliados.length ? tr('Tu alianza controla') : tr('Controlás'), dominacion.tiles, pct(metaDominacion)])">
       <div class="dominacion-cabecera">
-        <span>🏆 Dominación<template v-if="misAliados.length"> (tu alianza)</template></span>
+        <span>{{ tr('🏆 Dominación') }}<template v-if="misAliados.length"> {{ ' ' + tr('(tu alianza)') }}</template></span>
         <strong :class="{ cerca: avanceDominacion >= 100 }">
           {{ pct(dominacion.porcentaje) }}% / {{ pct(metaDominacion) }}%
         </strong>
@@ -163,7 +164,7 @@ const RECURSOS_ICONOS = {
         <div class="barra-llena" :style="{ width: `${avanceDominacion}%` }"></div>
       </div>
       <p v-for="rival in rivalesDominantes" :key="rival.id" class="aviso-rival">
-        ⚠️ {{ rival.civilizacion }} domina el {{ pct(rival.porcentaje) }}% del mundo
+        {{ tr('⚠️ {0} domina el {1}% del mundo', [rival.civilizacion, pct(rival.porcentaje)]) }}
       </p>
     </div>
 
@@ -172,21 +173,21 @@ const RECURSOS_ICONOS = {
     <div :class="['jugadores', { plegada: !jugadoresAbiertos }]">
     <ul class="jugadores-lista">
       <li v-for="j in vista.jugadores" :key="j.id" :class="{ activo: estaJugando(j) }">
-        <span class="color-bando" :style="{ background: colorCssDeJugador(vista.jugadores, j.id) }" title="Su color en el mapa"></span>
-        <span v-if="j.esBot" title="Jugador controlado por la máquina">🤖</span>
+        <span class="color-bando" :style="{ background: colorCssDeJugador(vista.jugadores, j.id) }" :title="tr('Su color en el mapa')"></span>
+        <span v-if="j.esBot" :title="tr('Jugador controlado por la máquina')">🤖</span>
         {{ j.nombre }}<template v-if="j.civilizacion !== j.nombre"> ({{ j.civilizacion }})</template>
         <button
           v-if="j.id === jugadorId && puedeRenombrarPais && !editandoPais"
           class="btn-renombrar"
-          title="Cambiar el nombre de tu país"
-          aria-label="Cambiar el nombre de tu país"
+          :title="tr('Cambiar el nombre de tu país')"
+          :aria-label="tr('Cambiar el nombre de tu país')"
           @click="abrirEdicionPais"
         >✏️</button>
         <span v-if="razaDe(j)" class="raza-badge" :title="razaDe(j).descripcion">{{ razaDe(j).icono }} {{ razaDe(j).nombre }}</span>
         <small v-if="j.esBot" class="dificultad-badge">{{ NOMBRE_DIFICULTAD[j.dificultadIA] || j.dificultadIA }}</small>
-        <span v-if="misAliados.includes(j.id)" class="aliado" title="Son aliados: ganan juntos">🤝 aliado</span>
-        <span v-if="!j.activo">— eliminado</span>
-        <span v-else-if="termino(j)" class="listo" title="Ya terminó su turno">✔ terminó</span>
+        <span v-if="misAliados.includes(j.id)" class="aliado" :title="tr('Son aliados: ganan juntos')">{{ tr('🤝 aliado') }}</span>
+        <span v-if="!j.activo">{{ tr('· eliminado') }}</span>
+        <span v-else-if="termino(j)" class="listo" :title="tr('Ya terminó su turno')">{{ tr('✔ terminó') }}</span>
       </li>
     </ul>
     <form v-if="editandoPais" class="fila-pais" @submit.prevent="guardarPais">
@@ -194,15 +195,15 @@ const RECURSOS_ICONOS = {
         v-model="paisNuevo"
         class="entrada-pais"
         :maxlength="LARGO_MAXIMO_NOMBRE_PAIS"
-        placeholder="Nombre de tu país"
-        aria-label="Nombre de tu país"
+        :placeholder="tr('Nombre de tu país')"
+        :aria-label="tr('Nombre de tu país')"
         @keyup.esc="editandoPais = false"
       />
-      <button type="submit" class="btn-sumar" :disabled="!paisNuevo.trim()">Guardar</button>
-      <button type="button" class="btn-sumar" @click="editandoPais = false">Cancelar</button>
+      <button type="submit" class="btn-sumar" :disabled="!paisNuevo.trim()">{{ tr('Guardar') }}</button>
+      <button type="button" class="btn-sumar" @click="editandoPais = false">{{ tr('Cancelar') }}</button>
     </form>
     <button v-if="vista.estado === 'jugando'" class="btn-sumar" @click="$emit('sumar-maquina')">
-      ➕ Sumar una máquina
+      {{ tr('➕ Sumar una máquina') }}
     </button>
     </div>
   </div>

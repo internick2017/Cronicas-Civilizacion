@@ -1,14 +1,15 @@
 <!-- frontend/src/components/mapa/MapGuia.vue -->
 <script setup>
 import { ref } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 // Se muestra una sola vez por navegador, hasta que se completa o se salta.
 const PREF = 'mapa.guiaVista'
 const PASOS = [
-  'Tocá tu capital y reclutá un guerrero.',
-  'Tocá al guerrero y después una casilla marcada para moverlo. Así explorás y reclamás tierra.',
-  'Tocá una casilla tuya sin ciudad para fundar otra, si te alcanzan los recursos.',
-  'Cuando no quieras hacer nada más, tocá «Terminar turno». El resto está en ℹ️ Manual.'
+  tr('Tocá tu capital y reclutá un guerrero.'),
+  tr('Tocá al guerrero y después una casilla marcada para moverlo. Así explorás y reclamás tierra.'),
+  tr('Tocá una casilla tuya sin ciudad para fundar otra, si te alcanzan los recursos.'),
+  tr('Cuando no quieras hacer nada más, tocá «Terminar turno». El resto está en ℹ️ Manual.')
 ]
 
 const paso = ref(0)
@@ -25,10 +26,10 @@ const seguir = () => {
 
 <template>
   <aside v-if="visible" class="guia" aria-live="polite">
-    <p><strong>Primeros pasos {{ paso + 1 }}/{{ PASOS.length }}.</strong> {{ PASOS[paso] }}</p>
+    <p><strong>{{ tr('Primeros pasos {0}/{1}.', [paso + 1, PASOS.length]) }}</strong> {{ PASOS[paso] }}</p>
     <div class="botones">
-      <button v-if="paso < PASOS.length - 1" type="button" @click="cerrar">Saltar guía</button>
-      <button type="button" class="seguir" @click="seguir">{{ paso === PASOS.length - 1 ? 'Listo' : 'Siguiente' }}</button>
+      <button v-if="paso < PASOS.length - 1" type="button" @click="cerrar">{{ tr('Saltar guía') }}</button>
+      <button type="button" class="seguir" @click="seguir">{{ paso === PASOS.length - 1 ? tr('Listo') : tr('Siguiente') }}</button>
     </div>
   </aside>
 </template>

@@ -8,6 +8,7 @@ import 'pixi.js/unsafe-eval'
 import { SPRITE_TERRENO, ROTACION_TERRENO, SPRITE_CIUDAD, SPRITE_CIUDADANO, SPRITE_UNIDAD, colorDeJugador, cargarSprites } from '../../mapa/sprites.js'
 import { paletaDeMapa } from '../../mapa/temas.js'
 import { aliadosDe } from './alianzas.js'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -290,7 +291,7 @@ const ESTILO_ALIADO = {
 // Una casilla mide 48 px: un nombre largo se montaria sobre las de al lado.
 const LARGO_CARTEL = 10
 function cartelAliado(tile, duenoId) {
-  const nombre = props.vista.jugadores.find(j => j.id === duenoId)?.nombre ?? 'Aliado'
+  const nombre = props.vista.jugadores.find(j => j.id === duenoId)?.nombre ?? tr('Aliado')
   const corto = nombre.length > LARGO_CARTEL ? `${nombre.slice(0, LARGO_CARTEL - 1)}…` : nombre
   const texto = new Text({ text: `🤝 ${corto}`, style: ESTILO_ALIADO })
   texto.anchor.set(0.5, 0)
@@ -1023,7 +1024,7 @@ onMounted(async () => {
   app = nuevaApp
   contenedor.value.appendChild(app.canvas)
   app.canvas.setAttribute('role', 'img')
-  app.canvas.setAttribute('aria-label', 'Mapa de la partida')
+  app.canvas.setAttribute('aria-label', tr('Mapa de la partida'))
 
   mundo = new Container()
   capaTerreno = new Container()
@@ -1126,8 +1127,8 @@ defineExpose({ TILE, mundoRef: () => mundo, appRef: () => app, recentrar, irA })
 <template>
   <div class="map-canvas-wrap">
     <div ref="contenedor" class="map-canvas" />
-    <button type="button" class="btn-recentrar" title="Ir a mi capital" @click="recentrar">
-      🏠 Mi capital
+    <button type="button" class="btn-recentrar" :title="tr('Ir a mi capital')" @click="recentrar">
+      {{ tr('🏠 Mi capital') }}
     </button>
   </div>
 </template>

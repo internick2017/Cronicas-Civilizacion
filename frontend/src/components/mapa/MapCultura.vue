@@ -1,6 +1,7 @@
 <!-- frontend/src/components/mapa/MapCultura.vue -->
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   constantes: { type: Object, default: null },
@@ -29,9 +30,9 @@ const disponibles = computed(() =>
       // El motivo se calcula aca y se muestra siempre: un boton gris sin
       // explicacion hace pensar al jugador que le faltan recursos cuando en
       // realidad puede ser otra cosa.
-      motivo: adoptado ? 'ya lo tenés'
-        : !props.esTuTurno ? 'esperá tu turno'
-          : cultura.value < costo ? `te faltan ${costo - cultura.value} de cultura`
+      motivo: adoptado ? tr('ya lo tenés')
+        : !props.esTuTurno ? tr('esperá tu turno')
+          : cultura.value < costo ? tr('te faltan {0} de cultura', [costo - cultura.value])
             : null
     }
   })
@@ -40,21 +41,20 @@ const disponibles = computed(() =>
 const efecto = (rasgo) => {
   const partes = []
   for (const [recurso, cantidad] of Object.entries(rasgo.produccionCiudad || {})) {
-    const nombre = { food: 'comida', culture: 'cultura', gold: 'oro', wood: 'madera', stone: 'piedra', science: 'ciencia' }[recurso] || recurso
-    partes.push(`+${cantidad} ${nombre} por ciudad`)
+    const nombre = { food: tr('comida'), culture: tr('cultura'), gold: tr('oro'), wood: tr('madera'), stone: tr('piedra'), science: tr('ciencia') }[recurso] || recurso
+    partes.push(tr('+{0} {1} por ciudad', [cantidad, nombre]))
   }
-  if (rasgo.visionExtra) partes.push(`+${rasgo.visionExtra} de alcance al explorar`)
-  if (rasgo.bonoDefensaCiudad) partes.push(`+${Math.round(rasgo.bonoDefensaCiudad * 100)}% de defensa en tus ciudades`)
+  if (rasgo.visionExtra) partes.push(tr('+{0} de alcance al explorar', [rasgo.visionExtra]))
+  if (rasgo.bonoDefensaCiudad) partes.push(tr('+{0}% de defensa en tus ciudades', [Math.round(rasgo.bonoDefensaCiudad * 100)]))
   return partes.join(' · ')
 }
 </script>
 
 <template>
   <div class="cultura">
-    <p class="cultura-total">Tenés <strong>🎭 {{ cultura }}</strong> de cultura.</p>
+    <p class="cultura-total">{{ tr('Tenés') }} <strong>🎭 {{ cultura }}</strong> {{ tr('de cultura.') }}</p>
     <p class="cultura-nota">
-      Los rasgos son de tu civilización, no de una ciudad: se adoptan una vez y
-      valen para siempre, también para las ciudades que fundes después.
+      {{ tr('Los rasgos son de tu civilización, no de una ciudad: se adoptan una vez y valen para siempre, también para las ciudades que fundes después.') }}
     </p>
 
     <button
@@ -67,7 +67,7 @@ const efecto = (rasgo) => {
     >
       <span class="rasgo-titulo">
         {{ ICONO[rasgo.tipo] || '✨' }} {{ rasgo.nombre }}
-        <small>{{ rasgo.adoptado ? '✔ adoptado' : `🎭 ${rasgo.costo}` }}</small>
+        <small>{{ rasgo.adoptado ? tr('✔ adoptado') : `🎭 ${rasgo.costo}` }}</small>
       </span>
       <small class="rasgo-efecto">{{ efecto(rasgo) }}</small>
       <small class="rasgo-desc">{{ rasgo.descripcion }}</small>

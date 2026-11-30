@@ -2,6 +2,7 @@
 <script setup>
 import { computed, reactive } from 'vue'
 import { aliadosDe } from './alianzas.js'
+import { tr } from '../../i18n/idioma.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -13,7 +14,7 @@ const props = defineProps({
 const emit = defineEmits(['accion'])
 
 const NOMBRE_RECURSO = {
-  food: 'Comida', gold: 'Oro', wood: 'Madera', stone: 'Piedra', science: 'Ciencia', culture: 'Cultura'
+  food: tr('Comida'), gold: tr('Oro'), wood: tr('Madera'), stone: tr('Piedra'), science: tr('Ciencia'), culture: tr('Cultura')
 }
 
 const yo = computed(() => props.vista.jugadores.find(j => j.id === props.jugadorId))
@@ -57,53 +58,52 @@ const regalar = (id) => {
 <template>
   <div class="alianzas">
     <p class="explicacion">
-      Los aliados <strong>ganan juntos</strong>: su territorio se suma para llegar al objetivo. No se
-      atacan, ven lo mismo, pasan por la tierra del otro sin quitársela y se pueden regalar recursos.
+      {{ tr('Los aliados') }} <strong>{{ tr('ganan juntos') }}</strong>{{ tr(': su territorio se suma para llegar al objetivo. No se atacan, ven lo mismo, pasan por la tierra del otro sin quitársela y se pueden regalar recursos.') }}
     </p>
     <p v-if="!hayLugarParaAlianzas" class="aviso">
-      Con dos jugadores no hay alianzas: tiene que quedar al menos un rival afuera.
+      {{ tr('Con dos jugadores no hay alianzas: tiene que quedar al menos un rival afuera.') }}
     </p>
     <p v-if="aviso" class="aviso">{{ aviso }}</p>
 
     <ul class="lista">
       <li v-for="j in otros" :key="j.id" class="fila">
         <div class="quien">
-          <span v-if="j.esBot" title="Jugador controlado por la máquina">🤖</span>
+          <span v-if="j.esBot" :title="tr('Jugador controlado por la máquina')">🤖</span>
           <strong>{{ j.nombre }}</strong> <small>({{ j.civilizacion }})</small>
         </div>
 
         <template v-if="j.estado === 'aliado'">
-          <span class="estado aliado">🤝 Aliado</span>
+          <span class="estado aliado">{{ tr('🤝 Aliado') }}</span>
           <div class="regalo">
-            <select v-model="regaloPara(j.id).recurso" aria-label="Recurso a regalar">
+            <select v-model="regaloPara(j.id).recurso" :aria-label="tr('Recurso a regalar')">
               <option v-for="r in recursos" :key="r" :value="r">{{ NOMBRE_RECURSO[r] || r }} ({{ tengo(r) }})</option>
             </select>
-            <input v-model.number="regaloPara(j.id).cantidad" type="number" min="1" :max="tengo(regaloPara(j.id).recurso)" aria-label="Cantidad" />
-            <button class="btn" :disabled="!cantidadValida(j.id)" @click="regalar(j.id)">Regalar</button>
+            <input v-model.number="regaloPara(j.id).cantidad" type="number" min="1" :max="tengo(regaloPara(j.id).recurso)" :aria-label="tr('Cantidad')" />
+            <button class="btn" :disabled="!cantidadValida(j.id)" @click="regalar(j.id)">{{ tr('Regalar') }}</button>
           </div>
         </template>
 
         <template v-else-if="j.estado === 'me-propuso'">
-          <span class="estado">Te propone una alianza</span>
+          <span class="estado">{{ tr('Te propone una alianza') }}</span>
           <div class="botones">
-            <button class="btn btn-si" @click="emit('accion', { tipo: 'responderAlianza', de: j.id, aceptar: true })">Aceptar</button>
-            <button class="btn" @click="emit('accion', { tipo: 'responderAlianza', de: j.id, aceptar: false })">Rechazar</button>
+            <button class="btn btn-si" @click="emit('accion', { tipo: 'responderAlianza', de: j.id, aceptar: true })">{{ tr('Aceptar') }}</button>
+            <button class="btn" @click="emit('accion', { tipo: 'responderAlianza', de: j.id, aceptar: false })">{{ tr('Rechazar') }}</button>
           </div>
         </template>
 
         <template v-else-if="j.estado === 'le-propuse'">
-          <span class="estado">Esperando su respuesta…</span>
-          <button class="btn" @click="emit('accion', { tipo: 'retirarAlianza', para: j.id })">Retirar propuesta</button>
+          <span class="estado">{{ tr('Esperando su respuesta…') }}</span>
+          <button class="btn" @click="emit('accion', { tipo: 'retirarAlianza', para: j.id })">{{ tr('Retirar propuesta') }}</button>
         </template>
 
         <template v-else>
-          <span v-if="j.estado === 'tregua'" class="estado">Tregua hasta la próxima ronda</span>
+          <span v-if="j.estado === 'tregua'" class="estado">{{ tr('Tregua hasta la próxima ronda') }}</span>
           <button
             class="btn"
             :disabled="!hayLugarParaAlianzas"
             @click="emit('accion', { tipo: 'proponerAlianza', para: j.id })"
           >
-            Proponer alianza
+            {{ tr('Proponer alianza') }}
           </button>
         </template>
       </li>
@@ -111,10 +111,9 @@ const regalar = (id) => {
 
     <div v-if="misAliados.length" class="romper">
       <p>
-        Si salís de la alianza hay <strong>tregua hasta que termine esta ronda</strong>: recién en la
-        siguiente se pueden atacar.
+        {{ tr('Si salís de la alianza hay') }} <strong>{{ tr('tregua hasta que termine esta ronda') }}</strong>{{ tr(': recién en la siguiente se pueden atacar.') }}
       </p>
-      <button class="btn btn-romper" @click="emit('accion', { tipo: 'romperAlianza' })">Salir de la alianza</button>
+      <button class="btn btn-romper" @click="emit('accion', { tipo: 'romperAlianza' })">{{ tr('Salir de la alianza') }}</button>
     </div>
   </div>
 </template>

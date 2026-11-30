@@ -12,7 +12,7 @@ describe('accionDelCompanero', () => {
   });
 
   it('siempre es una acción que el narrador reconoce (nunca cae en "otro"), en todo género, idioma y ronda', () => {
-    for (const idioma of ['es', 'pt']) {
+    for (const idioma of ['es', 'pt', 'en']) {
       for (const genero of GENEROS) {
         for (let ronda = 1; ronda <= 40; ronda++) {
           const texto = accionDelCompanero({ ...base, idioma, genero, ronda });
@@ -23,7 +23,7 @@ describe('accionDelCompanero', () => {
   });
 
   it('cabe en una acción (menos de 280 caracteres) y no deja huecos sin rellenar', () => {
-    for (const idioma of ['es', 'pt']) {
+    for (const idioma of ['es', 'pt', 'en']) {
       for (const genero of GENEROS) {
         for (let ronda = 1; ronda <= 40; ronda++) {
           const texto = accionDelCompanero({ ...base, idioma, genero, ronda });
@@ -104,7 +104,7 @@ describe('accionDelCompanero: reacciona a lo narrado', () => {
   });
 
   it('la reacción es siempre una acción que el narrador reconoce, sin huecos, y no repite en rondas seguidas', () => {
-    for (const idioma of ['es', 'pt']) {
+    for (const idioma of ['es', 'pt', 'en']) {
       for (const genero of GENEROS) {
         const vocabulario = textosDe(idioma).generos[genero];
         for (const clave of ['peligro', 'hallazgo']) {

@@ -1,6 +1,6 @@
 import { StorySession, narradorValido } from '../models/StorySession.js';
 import AIService from './AIService.js';
-import { normalizeLanguage, getClosingArcsInstruction } from './narrativePrompts.js';
+import { normalizeLanguage, getClosingArcsInstruction, getRoundLabels } from './narrativePrompts.js';
 import { v4 as uuidv4 } from 'uuid';
 import { getDatabaseConnection } from '../config/index.js';
 import logger from '../utils/logger.js';
@@ -188,7 +188,7 @@ export class NarrativeService {
    * Create a new story session
    */
   async createSession(sessionData = {}) {
-    // Normalise language: only 'es' and 'pt' are supported
+    // Normalise language: only 'es', 'pt' and 'en' are supported
     if (sessionData.settings) {
       sessionData.settings.language = normalizeLanguage(sessionData.settings.language);
     }
@@ -375,7 +375,7 @@ export class NarrativeService {
   async joinSession(sessionId, playerData) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     // Allow joining a lobby (isActive=false, not yet started) OR an active session for reconnects.
@@ -410,12 +410,12 @@ export class NarrativeService {
   async leaveSession(sessionId, playerId) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     const player = session.players.find(p => p.id === playerId);
     if (!player) {
-      throw new Error('Player not found in session');
+      throw new Error('No perteneces a esta sesión');
     }
 
     session.removePlayer(playerId);
@@ -570,7 +570,7 @@ export class NarrativeService {
     } else {
       const current = session.players[session.currentPlayerIndex];
       if (!current || current.id !== playerId) {
-        throw new Error(`No es tu turno — le toca a ${current?.name ?? 'otro jugador'}`);
+        throw new Error(`No es tu turno: le toca a ${current?.name ?? 'otro jugador'}`);
       }
     }
 
@@ -745,25 +745,26 @@ export class NarrativeService {
    * Also appends closing-arcs instruction when roundsRemaining <= 2.
    */
   buildRoundPrompt(session, roundActions) {
+    const l = getRoundLabels(session.settings.language);
     const allNarratives = session.storyHistory.filter(e => e.type === 'ai_narrative');
     const actions = roundActions
       .map(e => `${e.playerName ?? '?'}: ${e.action}`)
       .join('\n');
-    const task = `\n\nACCIONES DE ESTA RONDA:\n${actions}\n\nTu tarea: continúa la historia narrando SOLO el resultado de las acciones de esta ronda (100-180 palabras), como si fuera el siguiente párrafo del libro.`;
+    const task = `\n\n${l.actions}\n${actions}\n\n${l.task}`;
 
     let context = '';
     if (session.summary) {
       // Summary path: resumen reemplaza al inicio; últimas 3 EXCLUYENDO la primera narración
       const recent = allNarratives.slice(1).slice(-3).map(e => e.narrative).join('\n');
-      context = `CONTEXTO — YA NARRADO ANTES (solo para tu memoria, NO lo repitas):\n[RESUMEN DE LA HISTORIA]\n${session.summary}`;
-      if (recent) context += `\n[ÚLTIMAS RONDAS]\n${recent}`;
+      context = `${l.context}\n${l.summary}\n${session.summary}`;
+      if (recent) context += `\n${l.recent}\n${recent}`;
     } else if (allNarratives.length > 0) {
       // M1 fallback: sesiones sin resumen aún — opening + últimas 4
       const opening = allNarratives[0];
       const recentWithoutOpening = allNarratives.slice(-4).filter(e => e !== opening);
       const recentText = recentWithoutOpening.map(e => e.narrative).join('\n');
-      context = `CONTEXTO — YA NARRADO ANTES (solo para tu memoria, NO lo repitas):\n[INICIO DE LA HISTORIA]\n${opening.narrative}`;
-      if (recentText) context += `\n[ÚLTIMAS RONDAS]\n${recentText}`;
+      context = `${l.context}\n${l.opening}\n${opening.narrative}`;
+      if (recentText) context += `\n${l.recent}\n${recentText}`;
     }
 
     let prompt = context ? context + task : task.trimStart();
@@ -857,7 +858,7 @@ export class NarrativeService {
   async getSessionHistory(sessionId, limit = 20) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     return session.storyHistory.slice(-limit);
@@ -869,7 +870,7 @@ export class NarrativeService {
   async updateSessionSettings(sessionId, newSettings) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     session.settings = { ...session.settings, ...newSettings };
@@ -885,7 +886,7 @@ export class NarrativeService {
   async updateWorldContext(sessionId, newContext) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     session.updateWorldContext(newContext);
@@ -945,7 +946,7 @@ export class NarrativeService {
   async getSessionStats(sessionId) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     const playerActions = session.storyHistory.filter(entry => entry.type === 'player_action');
@@ -967,7 +968,7 @@ export class NarrativeService {
   async exportSession(sessionId) {
     const session = await this.getSession(sessionId);
     if (!session) {
-      throw new Error('Session not found');
+      throw new Error('Sesión no encontrada');
     }
 
     return {

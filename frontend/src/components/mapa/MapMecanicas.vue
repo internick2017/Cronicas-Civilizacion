@@ -1,31 +1,32 @@
 <script setup>
 import { computed } from 'vue'
+import { tr } from '../../i18n/idioma.js'
 
 // La clave es la que entiende el backend (config.mecanicas); el nombre es solo la etiqueta.
 const MECANICAS = [
-  { clave: 'ciencia', icono: '🔬', nombre: 'Ciencia', ayuda: 'Tecnologías, biblioteca, universidad y subir de nivel las ciudades.' },
-  { clave: 'cultura', icono: '🎭', nombre: 'Cultura', ayuda: 'Rasgos culturales.' },
-  { clave: 'armada', icono: '⚓', nombre: 'Buques de guerra', ayuda: 'Solo los barcos que pelean. El transporte y las tropas de tierra siguen.' },
-  { clave: 'alianzas', icono: '🤝', nombre: 'Alianzas', ayuda: 'Aliarse y regalarse recursos.' },
-  { clave: 'moneda', icono: '💰', nombre: 'Moneda', ayuda: 'Nombre propio de la moneda y acuñar oro.' },
-  { clave: 'capital', icono: '🏰', nombre: 'Capital', ayuda: 'La capital rinde y defiende más, y se puede mudar.' },
-  { clave: 'gobierno', icono: '🏛️', nombre: 'Gobierno', ayuda: 'Tipos de gobierno, apoyo, elecciones, impuestos, Estado federal y subdivisiones.' },
-  { clave: 'problemas', icono: '⚠️', nombre: 'Problemas sociales', ayuda: 'Las ciudades del Estado federal acumulan problemas que hay que resolver.', requiere: 'gobierno' },
-  { clave: 'levantamientos', icono: '✊', nombre: 'Golpes y revoluciones', ayuda: 'Con poco apoyo, un grupo se puede alzar e imponer otro gobierno.', requiere: 'gobierno' },
-  { clave: 'razas', icono: '🧝', nombre: 'Razas', ayuda: 'Cada jugador elige una raza con sus ventajas y desventajas.' },
-  { clave: 'fronteras', icono: '🧱', nombre: 'Fronteras que se recuperan', ayuda: 'Las ciudades recuperan al cerrar la ronda la tierra que les tomaron alrededor.' },
-  { clave: 'eventos', icono: '🌪️', nombre: 'Eventos de ronda', ayuda: 'Peste, sequía, hambruna, terremoto o ruinas: a veces te toca decidir si pagar para enfrentarlo.' },
-  { clave: 'niebla', icono: '🌫️', nombre: 'Niebla', ayuda: 'Apagada, todos ven el mapa entero desde el principio.' },
+  { clave: 'ciencia', icono: '🔬', nombre: tr('Ciencia'), ayuda: tr('Tecnologías, biblioteca, universidad y subir de nivel las ciudades.') },
+  { clave: 'cultura', icono: '🎭', nombre: tr('Cultura'), ayuda: tr('Rasgos culturales.') },
+  { clave: 'armada', icono: '⚓', nombre: tr('Buques de guerra'), ayuda: tr('Solo los barcos que pelean. El transporte y las tropas de tierra siguen.') },
+  { clave: 'alianzas', icono: '🤝', nombre: tr('Alianzas'), ayuda: tr('Aliarse y regalarse recursos.') },
+  { clave: 'moneda', icono: '💰', nombre: tr('Moneda'), ayuda: tr('Nombre propio de la moneda y acuñar oro.') },
+  { clave: 'capital', icono: '🏰', nombre: tr('Capital'), ayuda: tr('La capital rinde y defiende más, y se puede mudar.') },
+  { clave: 'gobierno', icono: '🏛️', nombre: tr('Gobierno'), ayuda: tr('Tipos de gobierno, apoyo, elecciones, impuestos, Estado federal y subdivisiones.') },
+  { clave: 'problemas', icono: '⚠️', nombre: tr('Problemas sociales'), ayuda: tr('Las ciudades del Estado federal acumulan problemas que hay que resolver.'), requiere: 'gobierno' },
+  { clave: 'levantamientos', icono: '✊', nombre: tr('Golpes y revoluciones'), ayuda: tr('Con poco apoyo, un grupo se puede alzar e imponer otro gobierno.'), requiere: 'gobierno' },
+  { clave: 'razas', icono: '🧝', nombre: tr('Razas'), ayuda: tr('Cada jugador elige una raza con sus ventajas y desventajas.') },
+  { clave: 'fronteras', icono: '🧱', nombre: tr('Fronteras que se recuperan'), ayuda: tr('Las ciudades recuperan al cerrar la ronda la tierra que les tomaron alrededor.') },
+  { clave: 'eventos', icono: '🌪️', nombre: tr('Eventos de ronda'), ayuda: tr('Peste, sequía, hambruna, terremoto o ruinas: a veces te toca decidir si pagar para enfrentarlo.') },
+  { clave: 'niebla', icono: '🌫️', nombre: tr('Niebla'), ayuda: tr('Apagada, todos ven el mapa entero desde el principio.') },
 ]
 
 // Atajos para no tener que tocar siete casillas. "Solo guerra" es el juego de
 // antes de que existieran las mecanicas elegibles.
 const BASE = ['razas', 'fronteras', 'niebla']
 const ATAJOS = [
-  { nombre: 'Todas', prendidas: MECANICAS.map(m => m.clave) },
-  { nombre: 'Solo guerra', prendidas: BASE },
-  { nombre: 'Economía', prendidas: [...BASE, 'ciencia', 'moneda', 'capital'] },
-  { nombre: 'Política', prendidas: [...BASE, 'alianzas', 'gobierno', 'capital', 'problemas', 'levantamientos'] },
+  { nombre: tr('Todas'), prendidas: MECANICAS.map(m => m.clave) },
+  { nombre: tr('Solo guerra'), prendidas: BASE },
+  { nombre: tr('Economía'), prendidas: [...BASE, 'ciencia', 'moneda', 'capital'] },
+  { nombre: tr('Política'), prendidas: [...BASE, 'alianzas', 'gobierno', 'capital', 'problemas', 'levantamientos'] },
 ]
 
 const mecanicas = defineModel({ type: Object, required: true })
@@ -66,9 +67,9 @@ const esAtajo = (atajo) =>
         :class="{ elegido: esAtajo(a) }"
         @click="aplicar(a)"
       >{{ a.nombre }}</button>
-      <span class="contador">{{ cantidad }} de {{ MECANICAS.length }} prendidas</span>
+      <span class="contador">{{ tr('{0} de {1} prendidas', [cantidad, MECANICAS.length]) }}</span>
     </div>
-    <p class="nota">Cada casilla es por partida: apagar una no la borra del juego, solo no aparece en esta partida.</p>
+    <p class="nota">{{ tr('Cada casilla es por partida: apagar una no la borra del juego, solo no aparece en esta partida.') }}</p>
     <label
       v-for="m in visibles"
       :key="m.clave"
@@ -81,12 +82,12 @@ const esAtajo = (atajo) =>
     </label>
     <template v-if="mecanicas.gobierno && elegibles.length">
       <div class="atajos subtitulo">
-        <strong>Poderes que existen</strong>
-        <button type="button" class="atajo" @click="todosLosPoderes(true)">Todos</button>
-        <button type="button" class="atajo" @click="todosLosPoderes(false)">Ninguno</button>
-        <span class="contador">{{ poderesPrendidos }} de {{ elegibles.length }}</span>
+        <strong>{{ tr('Poderes que existen') }}</strong>
+        <button type="button" class="atajo" @click="todosLosPoderes(true)">{{ tr('Todos') }}</button>
+        <button type="button" class="atajo" @click="todosLosPoderes(false)">{{ tr('Ninguno') }}</button>
+        <span class="contador">{{ tr('{0} de {1}##cuenta', [poderesPrendidos, elegibles.length]) }}</span>
       </div>
-      <p class="nota">El Ejecutivo siempre existe. Un poder apagado no lo tiene ningún gobierno de esta partida.</p>
+      <p class="nota">{{ tr('El Ejecutivo siempre existe. Un poder apagado no lo tiene ningún gobierno de esta partida.') }}</p>
       <label
         v-for="p in elegibles"
         :key="p.clave"
