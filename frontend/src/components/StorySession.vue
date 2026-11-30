@@ -277,6 +277,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import StoryInput from './StoryInput.vue'
+import { formatNarrative } from './formatNarrative.js'
 import { LOCALE, tr, trServidor } from '../i18n/idioma.js'
 
 const props = defineProps({
@@ -472,14 +473,6 @@ const formatTime = (timestamp) => {
     hour: '2-digit',
     minute: '2-digit'
   })
-}
-
-const formatNarrative = (text) => {
-  if (!text) return ''
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/\n/g, '<br>')
 }
 
 const scrollToBottom = () => {
