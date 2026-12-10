@@ -25,7 +25,8 @@ import MapCultura from './MapCultura.vue'
 import MapCiencia from './MapCiencia.vue'
 import MapGobiernoPanel from './MapGobiernoPanel.vue'
 import MapGuia from './MapGuia.vue'
-import { useAvisoTurno, sonidoTurno } from './avisoTurno.js'
+import { useAvisoTurno } from './avisoTurno.js'
+import { Fiesta, sonido } from '../../composables/fiesta.js'
 import { tr } from '../../i18n/idioma.js'
 import { sugerirNombreCiudad } from '../../i18n/nombresCiudad.js'
 
@@ -330,12 +331,32 @@ const detenerVigilancia = () => {
   }
 }
 
+// Atacar y fundar suenan segun el resultado (abajo); terminar turno no suena porque el modo
+// espectador lo toca solo cada 1,5 s.
+const ACCIONES_CON_SONIDO_PROPIO = new Set(['atacar', 'fundarCiudad', 'terminarTurno'])
+
+// Festejos que salen de comparar una vista con la anterior: asi suenan igual si la jugada
+// fue mia (REST) o de otro (socket). Ganar una ciudad (fundarla, capturarla, la capital del
+// arranque) festeja; perderla sacude el mapa.
+const lienzoRef = ref(null)
+watch(() => misCiudades.value.length, (ahora, antes) => {
+  if (ahora > antes) Fiesta.bien()
+  else if (ahora < antes) { Fiesta.mal(); Fiesta.sacudir(lienzoRef.value) }
+})
+const eliminados = computed(() => vista.value.jugadores.filter(j => j.activo === false).map(j => j.id))
+watch(eliminados, (ahora, antes) => {
+  const nuevos = ahora.filter(j => !antes.includes(j))
+  if (nuevos.includes(jugadorId)) Fiesta.mal()
+  else if (nuevos.length) Fiesta.toque()
+})
+
 const miEvento = computed(() => vista.value?.jugadores.find(j => j.id === jugadorId)?.eventoPendiente ?? null)
 
 const ejecutarAccion = async (datosAccion) => {
   try {
     const resultado = await accion(id, jugadorId, token, datosAccion)
     vista.value = resultado.vista
+    if (!ACCIONES_CON_SONIDO_PROPIO.has(datosAccion.tipo)) Fiesta.toque()
     return resultado
   } catch (err) {
     emit('error', err.mensaje || tr('No se pudo ejecutar la acción.'))
@@ -501,12 +522,16 @@ const textoDefensor = computed(() => {
   return soldado && ciudad ? tr('{0}, dentro de: {1}', [soldado, ciudad]) : soldado ?? ciudad ?? ''
 })
 
-const confirmarAtaque = () => {
+const confirmarAtaque = async () => {
   if (!ataqueAbierto.value) return
   const { desde, hasta } = ataqueAbierto.value
   ataqueAbierto.value = null
   seleccion.value = null
-  ejecutarAccion({ tipo: 'atacar', desde, hasta })
+  const resultado = await ejecutarAccion({ tipo: 'atacar', desde, hasta })
+  const combate = resultado?.eventos?.find(e => e.tipo === 'CombateResuelto')
+  if (!combate) return
+  if (combate.datos?.ganador === 'atacante') Fiesta.bien()
+  else { Fiesta.mal(); Fiesta.sacudir(lienzoRef.value) }
 }
 
 // Recursos propios y costo de fundar (vienen de GET /api/map/constantes, no
@@ -654,6 +679,7 @@ onMounted(async () => {
       detenerVigilancia()
     },
     alNarrativa: (entrada) => {
+      Fiesta.toque()
       narrativas.value = fusionarNarrativas(narrativas.value, [entrada])
     },
     alUnirse: () => {
@@ -740,7 +766,7 @@ onUnmounted(() => {
 
       <!-- Los paneles flotan solo sobre el mapa: si flotaran sobre toda la zona
            taparian la botonera, como le pasaba a la cronica. -->
-      <div class="lienzo">
+      <div ref="lienzoRef" class="lienzo">
         <!-- shortcut: cambiar de tema remonta el mapa y vuelve a centrar la camara; alcanza porque se cambia rara vez. -->
         <MapCanvas
           ref="canvasRef"
@@ -814,8 +840,8 @@ onUnmounted(() => {
     <MapDialogo :abierto="temaAbierto" :titulo="tr('Apariencia y sonido')" @cerrar="temaAbierto = false">
       <MapTema />
       <label class="opcion-sonido">
-        <input v-model="sonidoTurno" type="checkbox">
-        {{ tr('Sonido y vibración cuando te toca') }}
+        <input v-model="sonido" type="checkbox">
+        {{ tr('Sonido y vibración') }}
       </label>
     </MapDialogo>
 
@@ -1029,6 +1055,15 @@ onUnmounted(() => {
 
 .etiqueta-cargos { font-size: 0.75rem; opacity: 0.85; align-self: center; }
 .btn-panel:hover { background: rgb(var(--t-info) / 0.35); }
+.btn-panel, .btn-primario { transition: transform 0.12s ease; }
+.btn-panel:active, .btn-primario:active:not(:disabled) { transform: scale(0.95); }
+/* Los paneles flotantes entran deslizandose (solo transform: la opacidad a medias rompe las pruebas de contraste). */
+.panel-flotante { animation: entrar-panel 0.22s ease-out; }
+@keyframes entrar-panel { from { transform: translateY(-8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .panel-flotante { animation: none; }
+  .btn-panel, .btn-primario { transition: none; }
+}
 
 /* Salir es la unica accion de la botonera que no se puede deshacer: se separa
    del resto y se tiñe para que nadie la toque de paso. */

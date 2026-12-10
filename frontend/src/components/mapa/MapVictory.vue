@@ -1,7 +1,8 @@
 <!-- frontend/src/components/mapa/MapVictory.vue -->
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { tr } from '../../i18n/idioma.js'
+import { Fiesta } from '../../composables/fiesta.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -39,6 +40,14 @@ const motivoVictoria = computed(() => {
 // Relato de toda la partida (lo arma el dominio al terminar); se puede copiar para guardarlo.
 const cronica = computed(() => props.vista.cronicaFinal ?? [])
 const copiado = ref(false)
+
+// El final se festeja: trofeo y confeti si gane, el sonido triste si gano otro.
+const caja = ref(null)
+onMounted(() => {
+  if (gane.value) { Fiesta.triunfo(); Fiesta.confeti(220) }
+  else if (ganador.value) { Fiesta.mal(); Fiesta.sacudir(caja.value) }
+  else Fiesta.toque()
+})
 async function copiarCronica() {
   const texto = cronica.value.map(c => `${c.titulo}\n${c.texto}`).join('\n\n')
   try {
@@ -51,8 +60,8 @@ async function copiarCronica() {
 
 <template>
   <div class="victoria-overlay">
-    <div class="victoria">
-      <h2 v-if="gane">{{ tr('Victoria') }}</h2>
+    <div ref="caja" class="victoria" :class="{ gane }">
+      <h2 v-if="gane"><span class="trofeo" aria-hidden="true">🏆</span> {{ tr('Victoria') }}</h2>
       <h2 v-else-if="ganador">{{ tr('Derrota') }}</h2>
       <h2 v-else>{{ tr('Partida terminada') }}</h2>
 
@@ -96,6 +105,16 @@ async function copiarCronica() {
   min-width: 320px; max-width: min(560px, 92vw); max-height: 90vh; overflow-y: auto; text-align: center; color: rgb(var(--t-texto));
 }
 .victoria h2 { margin: 0 0 0.5rem; font-size: 2rem; }
+/* Entrada con transform solamente: una opacidad a medias falla las pruebas de contraste. */
+.victoria { animation: aparecer 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.victoria.gane { border: 3px solid rgb(var(--t-aviso)); }
+.victoria.gane h2 { color: rgb(var(--t-aviso)); }
+.trofeo { display: inline-block; animation: saltar 0.9s ease-in-out 0.45s 3; }
+@keyframes aparecer { from { transform: scale(0.8); } }
+@keyframes saltar { 50% { transform: translateY(-10px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .victoria, .trofeo { animation: none; }
+}
 .detalle { opacity: 0.85; }
 .jugadores { list-style: none; padding: 0; margin: 1rem 0; text-align: left; }
 .jugadores li { padding: 0.3rem 0; border-bottom: 1px solid rgb(var(--t-tinta) / 0.08); }

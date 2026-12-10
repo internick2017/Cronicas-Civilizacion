@@ -18,6 +18,15 @@
         </div>
       </div>
       <div class="session-controls">
+        <button
+          @click="sonido = !sonido"
+          class="sound-btn"
+          :aria-pressed="sonido"
+          :aria-label="sonido ? tr('Sonido prendido: tocá para apagarlo') : tr('Sonido apagado: tocá para prenderlo')"
+          :title="sonido ? tr('Sonido prendido: tocá para apagarlo') : tr('Sonido apagado: tocá para prenderlo')"
+        >
+          <span aria-hidden="true">{{ sonido ? '🔊' : '🔇' }}</span>
+        </button>
         <button @click="showSummary = true" class="summary-btn" :title="tr('Ver resumen de la historia')">
           📖
         </button>
@@ -279,6 +288,7 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import StoryInput from './StoryInput.vue'
 import { formatNarrative } from './formatNarrative.js'
 import { LOCALE, tr, trServidor } from '../i18n/idioma.js'
+import { Fiesta, sonido } from '../composables/fiesta.js'
 
 const props = defineProps({
   sessionId: {
@@ -746,6 +756,20 @@ watch(storyHistory, () => {
   }
 }, { deep: true })
 
+// Festejos: suenan solo por lo que llega DESPUES de cargar la sesion, no por la historia vieja.
+let listoParaSonar = false
+let entradasVistas = new Set()
+watch(storyHistory, (lista) => {
+  const nuevas = lista.filter(e => !entradasVistas.has(e.id))
+  entradasVistas = new Set(lista.map(e => e.id))
+  if (!listoParaSonar) return
+  if (nuevas.some(e => e.type === 'ai_epilogue')) { Fiesta.triunfo(); Fiesta.confeti(220) }
+  else if (nuevas.some(e => e.type === 'ai_narrative')) Fiesta.toque()
+})
+watch(isMyTurn, (ahora, antes) => {
+  if (listoParaSonar && ahora && !antes) Fiesta.turno()
+})
+
 // Auto-scroll when generating
 watch(isGenerating, (newValue) => {
   if (newValue && autoScroll.value) {
@@ -795,6 +819,7 @@ const schedulePoll = () => {
 onMounted(async () => {
   await loadSession()
   await loadHistory()
+  listoParaSonar = true
   schedulePoll()
 })
 
@@ -879,6 +904,19 @@ onUnmounted(() => {
 .session-controls button:hover {
   background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
+}
+
+.session-controls button:active {
+  transform: scale(0.94);
+}
+
+/* Lo nuevo de la historia entra deslizandose (solo transform: la opacidad a medias rompe las pruebas de contraste). */
+.story-entry {
+  animation: entrar-entrada 0.35s ease-out;
+}
+
+@keyframes entrar-entrada {
+  from { transform: translateY(12px); }
 }
 
 .session-content {
