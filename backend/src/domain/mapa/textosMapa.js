@@ -154,6 +154,15 @@ export const TEXTOS_MAPA = {
     },
     maquina: 'La Máquina',
     civilizacionesBot: ['Autómatas', 'El Enjambre', 'La Colmena', 'Los Engranajes', 'Los Relojeros', 'La Forja'],
+    // Nombres para las ciudades que funda cada bot, en el mismo orden que civilizacionesBot.
+    ciudadesBot: [
+      ['Fábrica Uno', 'Torre Pistón', 'Valle Tuerca', 'Puerto Biela', 'Cerro Bobina', 'Llano Circuito', 'Villa Resorte', 'Bahía Voltio', 'Alto Cobre', 'Paso Remache', 'Mirador Válvula', 'Nueva Palanca'],
+      ['Nido Mayor', 'Zumbido Alto', 'Panal del Río', 'Ala Dorada', 'Polen Viejo', 'Vuelo Bajo', 'Colmenar', 'Néctar Sur', 'Cerro Aguijón', 'Enjambre Norte', 'Brote Claro', 'Flor del Valle'],
+      ['Celda Reina', 'Cera Blanca', 'Hexágono', 'Miel del Llano', 'Obrera Alta', 'Celda Norte', 'Jalea Real', 'Panal de Piedra', 'Colmenar Viejo', 'Ámbar', 'Celdilla', 'Cuna de Cera'],
+      ['Rueda Mayor', 'Piñón', 'Cremallera', 'Eje Central', 'Dentado Alto', 'Polea Vieja', 'Corona Dentada', 'Manivela', 'Volante', 'Rueda Sur', 'Leva', 'Transmisión'],
+      ['Medianoche', 'Péndulo', 'Cuarto de Hora', 'Minutero', 'Segundero', 'Campanada', 'Esfera', 'Cuerda Larga', 'Tic Tac', 'Áncora', 'Reloj de Sol', 'Hora Alta'],
+      ['Yunque Rojo', 'Fragua Alta', 'Brasa Viva', 'Martillo', 'Fuelle', 'Hierro Viejo', 'Chispa', 'Crisol', 'Escoria Negra', 'Temple', 'Lingote', 'Horno Mayor'],
+    ],
     subdivisiones: { provincia: 'Provincia', distrito: 'Distrito', condado: 'Condado', municipio: 'Municipio', freguesia: 'Freguesia' },
   },
   pt: {
@@ -304,6 +313,15 @@ export const TEXTOS_MAPA = {
     },
     maquina: 'A Máquina',
     civilizacionesBot: ['Autômatos', 'O Enxame', 'A Colmeia', 'As Engrenagens', 'Os Relojoeiros', 'A Forja'],
+    // Nombres para las ciudades que funda cada bot, en el mismo orden que civilizacionesBot.
+    ciudadesBot: [
+      ['Fábrica Um', 'Torre Pistão', 'Vale Porca', 'Porto Biela', 'Morro Bobina', 'Planalto Circuito', 'Vila Mola', 'Baía Volt', 'Alto Cobre', 'Passo Rebite', 'Mirante Válvula', 'Nova Alavanca'],
+      ['Ninho Maior', 'Zumbido Alto', 'Favo do Rio', 'Asa Dourada', 'Pólen Velho', 'Voo Baixo', 'Apiário', 'Néctar Sul', 'Morro Ferrão', 'Enxame Norte', 'Broto Claro', 'Flor do Vale'],
+      ['Célula Rainha', 'Cera Branca', 'Hexágono', 'Mel da Planície', 'Operária Alta', 'Célula Norte', 'Geleia Real', 'Favo de Pedra', 'Apiário Velho', 'Âmbar', 'Celinha', 'Berço de Cera'],
+      ['Roda Maior', 'Pinhão', 'Cremalheira', 'Eixo Central', 'Dentado Alto', 'Polia Velha', 'Coroa Dentada', 'Manivela', 'Volante', 'Roda Sul', 'Came', 'Transmissão'],
+      ['Meia-Noite', 'Pêndulo', 'Quarto de Hora', 'Ponteiro', 'Segundo', 'Badalada', 'Mostrador', 'Corda Longa', 'Tique-Taque', 'Âncora', 'Relógio de Sol', 'Hora Alta'],
+      ['Bigorna Vermelha', 'Fornalha Alta', 'Brasa Viva', 'Martelo', 'Fole', 'Ferro Velho', 'Faísca', 'Cadinho', 'Escória Negra', 'Têmpera', 'Lingote', 'Forno Maior'],
+    ],
     subdivisiones: { provincia: 'Província', distrito: 'Distrito', condado: 'Condado', municipio: 'Município', freguesia: 'Freguesia' },
   },
   en: {
@@ -454,6 +472,15 @@ export const TEXTOS_MAPA = {
     },
     maquina: 'The Machine',
     civilizacionesBot: ['Automatons', 'The Swarm', 'The Hive', 'The Gears', 'The Clockmakers', 'The Forge'],
+    // Nombres para las ciudades que funda cada bot, en el mismo orden que civilizacionesBot.
+    ciudadesBot: [
+      ['Factory One', 'Piston Tower', 'Nut Valley', 'Crank Harbor', 'Coil Hill', 'Circuit Plains', 'Spring Village', 'Volt Bay', 'Copper Heights', 'Rivet Pass', 'Valve Lookout', 'New Lever'],
+      ['Great Nest', 'High Hum', 'River Comb', 'Golden Wing', 'Old Pollen', 'Low Flight', 'Apiary', 'South Nectar', 'Stinger Hill', 'North Swarm', 'Bright Bud', 'Valley Bloom'],
+      ['Queen Cell', 'White Wax', 'Hexagon', 'Prairie Honey', 'High Worker', 'North Cell', 'Royal Jelly', 'Stone Comb', 'Old Apiary', 'Amber', 'Little Cell', 'Wax Cradle'],
+      ['Great Wheel', 'Pinion', 'Rack', 'Central Axle', 'High Tooth', 'Old Pulley', 'Crown Gear', 'Crank', 'Flywheel', 'South Wheel', 'Cam', 'Transmission'],
+      ['Midnight', 'Pendulum', 'Quarter Hour', 'Minute Hand', 'Second Hand', 'Chime', 'Clock Face', 'Long Spring', 'Tick Tock', 'Anchor', 'Sundial', 'High Hour'],
+      ['Red Anvil', 'High Hearth', 'Live Ember', 'Hammer', 'Bellows', 'Old Iron', 'Spark', 'Crucible', 'Black Slag', 'Temper', 'Ingot', 'Great Furnace'],
+    ],
     subdivisiones: { provincia: 'Province', distrito: 'District', condado: 'County', municipio: 'Municipality', freguesia: 'Parish' },
   },
 };

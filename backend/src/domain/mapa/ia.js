@@ -14,6 +14,7 @@
 // hacer o se llega al tope de pasos. Al final siempre se termina el turno:
 // la IA nunca puede dejar la partida esperando a que ella actue.
 import { tileEn, jugadorPorId, puedePagar } from './MapGame.js';
+import { textosMapa } from './textosMapa.js';
 import { reglasDelModo, edificioApagado, mecanicaActiva } from './reglas/modo.js';
 import {
   EDIFICIOS, UNIDADES, COSTO_CIUDAD, BONO_TERRENO_PRODUCCION, TECNOLOGIAS, COSTO_MEJORA_CIUDAD,
@@ -924,8 +925,15 @@ function decidirFundacion(estado, jugadorId, rng, perfil, fundacionesEsteTurno) 
     elegida = elegir(rng, candidatas);
   }
 
-  const numero = ciudadesDe(estado, jugadorId).length + 1;
-  return { tipo: 'fundarCiudad', x: elegida.x, y: elegida.y, nombre: `${jugador.civilizacion} ${numero}` };
+  return { tipo: 'fundarCiudad', x: elegida.x, y: elegida.y, nombre: nombreDeCiudadBot(estado, jugador) };
+}
+
+// El primer nombre libre de la lista de su faccion; si se agota (o la faccion no esta en la lista), el numerado de antes.
+export function nombreDeCiudadBot(estado, jugador) {
+  const textos = textosMapa(estado.config?.idioma);
+  const lista = textos.ciudadesBot[textos.civilizacionesBot.indexOf(jugador.civilizacion)] ?? [];
+  const usados = new Set(estado.mapa.filter((t) => t.ciudad).map((t) => t.ciudad.nombre));
+  return lista.find((n) => !usados.has(n)) ?? `${jugador.civilizacion} ${ciudadesDe(estado, jugador.id).length + 1}`;
 }
 
 function decidirAccion(estado, jugadorId, rng, perfil, fundacionesEsteTurno, brujulas, cargos = null) {

@@ -949,6 +949,7 @@ export default {
   'Entra una civilización nueva manejada por la máquina, con su capital en la tierra libre más alejada de todos. Arranca de cero, así que si la partida va avanzada llega de atrás.': 'A new civilization run by the computer joins, with its capital on the free land farthest from everyone. It starts from scratch, so if the game is well underway it comes in behind.',
   'Sumar': 'Add',
   'Fundar ciudad': 'Found city',
+  'Otro nombre': 'Another name',
   'Costo: {0}': 'Cost: {0}',
   'poné un nombre para la ciudad': 'enter a name for the city',
   'Fundar': 'Found',

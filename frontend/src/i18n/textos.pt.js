@@ -949,6 +949,7 @@ export default {
   'Entra una civilización nueva manejada por la máquina, con su capital en la tierra libre más alejada de todos. Arranca de cero, así que si la partida va avanzada llega de atrás.': 'Entra uma civilização nova controlada pelo computador, com a capital na terra livre mais distante de todos. Começa do zero, então, se a partida estiver avançada, chega em desvantagem.',
   'Sumar': 'Adicionar',
   'Fundar ciudad': 'Fundar cidade',
+  'Otro nombre': 'Outro nome',
   'Costo: {0}': 'Custo: {0}',
   'poné un nombre para la ciudad': 'escolha um nome para a cidade',
   'Fundar': 'Fundar',
