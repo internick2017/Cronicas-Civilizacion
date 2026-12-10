@@ -27,6 +27,7 @@ import MapGobiernoPanel from './MapGobiernoPanel.vue'
 import MapGuia from './MapGuia.vue'
 import { useAvisoTurno, sonidoTurno } from './avisoTurno.js'
 import { tr } from '../../i18n/idioma.js'
+import { sugerirNombreCiudad } from '../../i18n/nombresCiudad.js'
 
 const props = defineProps({
   partidaInicial: { type: Object, required: true }
@@ -58,6 +59,10 @@ const fusionarNarrativas = (actuales, entrantes) => {
 const edificioMenuAbierto = ref(null) // {x, y} | null
 const fundarAbierto = ref(null) // {x, y} | null
 const nombreCiudad = ref('')
+const otroNombreCiudad = () => {
+  const usados = new Set(vista.value.mapa.filter(t => t.ciudad).map(t => t.ciudad.nombre))
+  nombreCiudad.value = sugerirNombreCiudad(usados, nombreCiudad.value) || nombreCiudad.value
+}
 
 // El mapa ocupa toda la pantalla, asi que la cronica y la lista de ciudades
 // van encima como paneles que se pueden cerrar en vez de apilados debajo
@@ -466,6 +471,7 @@ const onClickTile = (posicion) => {
   // rechazado.
   if (!tile.ciudad && tile.dueno === jugadorId) {
     nombreCiudad.value = ''
+    otroNombreCiudad()
     fundarAbierto.value = posicion
     return
   }
@@ -909,8 +915,10 @@ onUnmounted(() => {
         v-model="nombreCiudad"
         class="entrada-nombre"
         :placeholder="tr('Nombre de la ciudad')"
+        @focus="$event.target.select()"
         @keyup.enter="confirmarFundar"
       >
+      <button type="button" class="btn-otro-nombre" @click="otroNombreCiudad">{{ tr('Otro nombre') }}</button>
       <small class="costo-fundar">{{ tr('Costo: {0}', [textoCostoCiudad]) }}</small>
       <!-- El boton se deshabilita por dos motivos distintos y antes solo se explicaba
            uno: sin el aviso del nombre vacio, el jugador cree que le faltan recursos. -->
@@ -1221,6 +1229,7 @@ onUnmounted(() => {
   border: 1px solid rgb(var(--t-tinta) / 0.2); border-radius: calc(var(--t-radio) * 6px);
   padding: 0.5rem 0.7rem; font-size: 1rem;
 }
+.btn-otro-nombre { align-self: flex-start; font-size: 0.8rem; }
 .costo-fundar { opacity: 0.7; font-size: 0.75rem; }
 .motivo-fundar { color: rgb(var(--t-alerta)); font-size: 0.75rem; font-style: normal; }
 .ataque { display: flex; flex-direction: column; gap: 0.4rem; }
