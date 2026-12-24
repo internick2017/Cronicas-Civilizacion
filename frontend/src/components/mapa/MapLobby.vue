@@ -110,19 +110,6 @@ const error = ref('')
 // La espera puede durar veinte segundos: el boton tiene que decir que esta pasando algo.
 const rotulo = (texto) => (cargando.value ? tr('Preparando el mundo…') : texto)
 
-// Se leen del backend (no se hardcodean acá) para no duplicar ni las
-// dificultades disponibles ni sus descripciones: si el balance cambia, esta
-// pantalla no queda desactualizada. dificultadIA arranca en null y se fija
-// al default recien cuando llega la respuesta.
-const dificultadesIA = ref([])
-const dificultadIA = ref(null)
-// Jugando solo hay una opcion mas, que no es del backend: elige una de las suyas segun como te fue.
-const dificultadSolo = ref('adaptativa')
-const opcionesSolo = computed(() => [
-  { tipo: 'adaptativa', nombre: tr('Se adapta a vos'), descripcion: tr('Si ganás, la próxima es más difícil; si perdés, más fácil.') },
-  ...dificultadesIA.value,
-])
-
 // Razas: tambien salen del backend, con sus bonos, para no duplicar numeros que
 // cambian con el balance. Se elige al unirse (crear, jugar solo o unirse con codigo).
 // Cargos: el Jefe de Estado lleva las relaciones con otros paises; el Jefe de
@@ -209,7 +196,7 @@ const crear = async () => {
     const { id, codigo } = await crearPartida({
       nombre: nombrePartida.value,
       bots: botsConGente.value,
-      dificultadIA: dificultadIA.value,
+      dificultadIA: dificultadParaVos(),
       config: { ...configElegida(), idioma },
     })
     salaDeEspera.value = await unirseAPartida(id, codigo)
@@ -232,18 +219,17 @@ const jugarContraIA = async () => {
   }
   error.value = ''
   cargando.value = true
-  const seAdapta = dificultadSolo.value === 'adaptativa'
   try {
     const { id, codigo } = await crearPartida({
       nombre: nombrePartida.value || tr('Partida en solitario'),
       contraIA: true,
       bots: botsSolo.value,
-      dificultadIA: seAdapta ? dificultadParaVos() : dificultadSolo.value,
+      dificultadIA: dificultadParaVos(),
       config: { ...configElegida(), idioma },
     })
     const sesion = await unirseAPartida(id, codigo)
     await iniciar(id)
-    if (seAdapta) anotarPartida(id)
+    anotarPartida(id)
     emit('partida-unida', sesion)
   } catch (err) {
     error.value = err.mensaje || tr('No se pudo iniciar la partida contra la máquina.')
@@ -284,22 +270,18 @@ const unirseConCodigo = async (codigo) => {
 const cargarConstantes = async () => {
   try {
     const {
-      dificultadesIA: lista, razas: listaRazas, limitesTamanoMapa, poderes: todosLosPoderes,
+      razas: listaRazas, limitesTamanoMapa, poderes: todosLosPoderes,
       limitesPorcentajeVictoria, limitesRondas: limitesDeRondas,
     } = await obtenerConstantes()
     listaPoderes.value = todosLosPoderes || []
     if (limitesTamanoMapa) limitesTamano.value = limitesTamanoMapa
     if (limitesPorcentajeVictoria) limitesPorcentaje.value = limitesPorcentajeVictoria
     if (limitesDeRondas) limitesRondas.value = limitesDeRondas
-    dificultadesIA.value = lista || []
-    dificultadIA.value = lista?.find(d => d.porDefecto)?.tipo ?? lista?.[0]?.tipo ?? null
     razas.value = listaRazas || []
     raza.value = razas.value[0]?.tipo ?? null
   } catch {
-    // Sin la lista, los selectores no se muestran: crearPartida ya cae al
-    // default del backend si dificultadIA llega null/invalido, y unirse sin
-    // raza juega sin bonos (como antes de que existieran).
-    dificultadesIA.value = []
+    // Sin la lista, el selector no se muestra: unirse sin raza juega sin
+    // bonos (como antes de que existieran).
     razas.value = []
   }
 }
@@ -471,25 +453,13 @@ onMounted(async () => {
 
       <section v-if="modo === 'solo'" class="panel panel-ia">
         <p class="ayuda">{{ tr('Sin esperar a nadie: la máquina controla a tus rivales.') }}</p>
+        <p class="ayuda">{{ tr('La máquina se adapta a vos: si ganás, la próxima es más difícil; si perdés, más fácil. En los niveles más altos también produce más que vos.') }}</p>
         <label class="field">
           {{ tr('Rivales') }}
           <select v-model.number="botsSolo">
             <option v-for="n in BOTS_SOLO" :key="n" :value="n">{{ n === 1 ? tr('1 máquina') : tr('{0} máquinas', [n]) }}</option>
           </select>
         </label>
-
-        <div v-if="dificultadesIA.length" class="dificultad-lista" role="radiogroup" :aria-label="tr('Dificultad')">
-          <label
-            v-for="d in opcionesSolo"
-            :key="d.tipo"
-            class="dificultad-opcion"
-            :class="{ elegida: dificultadSolo === d.tipo }"
-          >
-            <input type="radio" name="dificultadIA" :value="d.tipo" v-model="dificultadSolo" />
-            <span class="dificultad-nombre">{{ d.nombre }}</span>
-            <small>{{ d.descripcion }}</small>
-          </label>
-        </div>
 
         <button class="btn-primary" :disabled="cargando" :aria-busy="cargando" @click="jugarContraIA">
           {{ rotulo(tr('Jugar contra la máquina')) }}
@@ -507,12 +477,6 @@ onMounted(async () => {
             <option v-for="n in BOTS_CON_GENTE" :key="n" :value="n">
               {{ n === 0 ? tr('Ninguna (solo personas)') : n === 1 ? tr('1 máquina') : tr('{0} máquinas', [n]) }}
             </option>
-          </select>
-        </label>
-        <label v-if="botsConGente > 0 && dificultadesIA.length" class="field">
-          {{ tr('Dificultad de las máquinas') }}
-          <select v-model="dificultadIA">
-            <option v-for="d in dificultadesIA" :key="d.tipo" :value="d.tipo">{{ d.nombre }}</option>
           </select>
         </label>
         <p class="ayuda-config">
@@ -657,34 +621,6 @@ onMounted(async () => {
   font-size: 0.8rem;
   color: rgb(var(--t-texto-tenue));
 }
-
-.dificultad-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin: 0.5rem 0 0.9rem;
-}
-
-.dificultad-opcion {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.5rem;
-  align-items: baseline;
-  background: rgb(var(--t-tinta) / 0.05);
-  border: 1px solid rgb(var(--t-tinta) / 0.12);
-  border-radius: calc(var(--t-radio) * 8px);
-  padding: 0.45rem 0.6rem;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.dificultad-opcion.elegida {
-  border-color: rgb(var(--t-exito) / 0.6);
-  background: rgb(var(--t-exito) / 0.12);
-}
-
-.dificultad-nombre { font-weight: 600; }
-.dificultad-opcion small { grid-column: 2; opacity: 0.7; }
 
 .cargo-lista { display: flex; flex-direction: column; gap: 0.4rem; }
 .cargo-opcion {

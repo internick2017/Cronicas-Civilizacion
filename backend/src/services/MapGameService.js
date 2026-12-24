@@ -24,7 +24,7 @@ import { moverCapital } from '../domain/mapa/reglas/capital.js';
 import { nombrarMoneda, acunarMoneda } from '../domain/mapa/reglas/moneda.js';
 import { jugarTurnoIA, jugarCargosIA } from '../domain/mapa/ia.js';
 import { cargoQueFalta, cargosQueFaltan } from '../domain/mapa/reglas/cargos.js';
-import { DIFICULTADES_IA, DIFICULTAD_IA_DEFAULT, RAZAS } from '../domain/mapa/constantes.js';
+import { DIFICULTAD_IA_DEFAULT, RAZAS, dificultadValida } from '../domain/mapa/constantes.js';
 import { moverEjercito } from '../domain/mapa/reglas/movimiento.js';
 import { embarcar, desembarcar } from '../domain/mapa/reglas/transporte.js';
 import { atacar } from '../domain/mapa/reglas/combate.js';
@@ -245,21 +245,21 @@ export class MapGameService {
   async crearPartida({ nombre, semilla, config, contraIA, dificultadIA, bots }) {
     await this._exigirCupo();
     const codigo = await this._generarCodigoUnico();
-    // dificultadIA se valida ACA (contra la lista blanca) y no en el dominio:
-    // es una preferencia de configuracion, no una regla de juego, y asi
-    // cualquier valor raro que llegue por HTTP nunca pisa el default.
-    const dificultad = DIFICULTADES_IA.includes(dificultadIA) ? dificultadIA : DIFICULTAD_IA_DEFAULT;
+    // dificultadIA se valida ACA y no en el dominio: es una preferencia de
+    // configuracion, no una regla de juego, y asi cualquier valor raro que
+    // llegue por HTTP (suelto o dentro de config) nunca pisa el default.
+    const dificultad = dificultadValida(dificultadIA);
     const cantidadBots = cantidadDeBots(bots, contraIA);
-    const cfg = { ...(config ?? {}) };
+    const cfg = { ...(config ?? {}), dificultadIA: dificultad };
     if (contraIA) {
       // maxJugadores se fuerza a creador + bots: una partida "contra la
       // maquina" es de UN humano, no una invitacion a que se sume gente.
-      Object.assign(cfg, { contraIA: true, dificultadIA: dificultad, cantidadBots, maxJugadores: 1 + cantidadBots });
+      Object.assign(cfg, { contraIA: true, cantidadBots, maxJugadores: 1 + cantidadBots });
     } else if (cantidadBots > 0) {
       // Humanos Y bots: los bots no le pueden sacar el lugar a la gente, asi que
       // se suman ARRIBA de los lugares para personas (hasta el tope de la mesa).
       const lugares = (cfg.maxJugadores ?? LUGARES_PARA_PERSONAS) + cantidadBots;
-      Object.assign(cfg, { dificultadIA: dificultad, cantidadBots, maxJugadores: Math.min(JUGADORES_MAXIMOS, lugares) });
+      Object.assign(cfg, { cantidadBots, maxJugadores: Math.min(JUGADORES_MAXIMOS, lugares) });
     }
     const estado = crearEstado({ nombre, semilla: semilla ?? codigo, config: cfg });
     estado.codigo = codigo;
@@ -348,9 +348,7 @@ export class MapGameService {
     return {
       id: idBot(indice), nombre: nombreBot(indice, idioma), civilizacion,
       raza: razas[crypto.randomInt(razas.length)],
-      dificultadIA: DIFICULTADES_IA.includes(dificultadIA)
-        ? dificultadIA
-        : (estado.config.dificultadIA ?? DIFICULTAD_IA_DEFAULT),
+      dificultadIA: dificultadValida(dificultadIA ?? estado.config.dificultadIA),
     };
   }
 

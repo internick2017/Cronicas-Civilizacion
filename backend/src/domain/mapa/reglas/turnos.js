@@ -1,6 +1,7 @@
 import {
   PRODUCCION_BASE_CIUDAD, BONO_TERRENO_PRODUCCION, EDIFICIOS, PORCENTAJE_VICTORIA_DOMINACION, BONO_PRODUCCION_CAPITAL,
   BONO_PRODUCCION_CABECERA,
+  DIFICULTADES_IA, VENTAJA_POR_NIVEL, nivelDeIA
 } from '../constantes.js';
 import { tileEn } from '../MapGame.js';
 import { recursoApagado, mecanicaActiva } from './modo.js';
@@ -81,6 +82,9 @@ export function produccionBruta(estado, jugadorId) {
   return aplicarBonosPorcentuales(produccion, jugador);
 }
 
+const ventajaDeMaquina = (jugador) =>
+  (jugador?.esBot ? 1 + VENTAJA_POR_NIVEL * Math.max(0, nivelDeIA(jugador.dificultadIA) - (DIFICULTADES_IA.length - 1)) : 1);
+
 // Lo que rinde de verdad cada ronda: la produccion bruta por el multiplicador
 // del gobierno, con el DECIMAL que sobra llevado a la ronda siguiente
 // (`jugador.restoProduccion`). Sin ese resto, 3 de oro x 1,1 = 3,3 se redondeaba
@@ -94,7 +98,7 @@ export function produccionConResto(estado, jugadorId) {
   const produccion = {};
   const resto = {};
   for (const [recurso, valor] of Object.entries(bruta)) {
-    const factor = multiplicadorProduccion(jugador, recurso, aliadosDe(estado, jugadorId).length);
+    const factor = multiplicadorProduccion(jugador, recurso, aliadosDe(estado, jugadorId).length) * ventajaDeMaquina(jugador);
     // Un valor fraccionario (por un problema social) tambien lleva su decimal al turno siguiente.
     if (factor === 1 && Number.isInteger(valor)) { produccion[recurso] = valor; continue; }
     const exacto = valor * factor + (previo[recurso] ?? 0);

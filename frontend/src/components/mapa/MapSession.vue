@@ -14,7 +14,7 @@ import MapTema from './MapTema.vue'
 import { tema } from '../../mapa/temas.js'
 import { amigosDe, propuestasPara } from './alianzas.js'
 import { deQuienEs } from './casilla.js'
-import { aprenderDe } from './nivelMaquina.js'
+import { aprenderDe, dificultadParaVos } from './nivelMaquina.js'
 import { colorCssDeJugador } from '../../mapa/sprites.js'
 import MapRoundLog from './MapRoundLog.vue'
 import MapVictory from './MapVictory.vue'
@@ -78,10 +78,9 @@ const gobiernoAbierto = ref(false)
 const alianzasAbierto = ref(false)
 // Sumar una maquina con la partida ya empezada.
 const maquinaAbierta = ref(false)
-const dificultadMaquina = ref('normal')
 const sumarMaquina = async () => {
   maquinaAbierta.value = false
-  await ejecutarAccion({ tipo: 'sumarMaquina', dificultadIA: dificultadMaquina.value })
+  await ejecutarAccion({ tipo: 'sumarMaquina', dificultadIA: dificultadParaVos() })
 }
 const avisoAlianza = ref('')
 // Yo y aquellos con los que estoy en paz (aliados y treguas): el backend no
@@ -905,12 +904,6 @@ onUnmounted(() => {
       <p class="salida-aviso">
         {{ tr('Entra una civilización nueva manejada por la máquina, con su capital en la tierra libre más alejada de todos. Arranca de cero, así que si la partida va avanzada llega de atrás.') }}
       </p>
-      <label class="campo-maquina">
-        {{ tr('Dificultad') }}
-        <select v-model="dificultadMaquina">
-          <option v-for="d in constantes.dificultadesIA || []" :key="d.tipo" :value="d.tipo">{{ d.nombre }}</option>
-        </select>
-      </label>
       <button class="btn-primario" @click="sumarMaquina">{{ tr('Sumar') }}</button>
     </MapDialogo>
 
@@ -1096,11 +1089,6 @@ onUnmounted(() => {
   border: 1px solid rgb(var(--t-tinta) / 0.6);
   margin-right: 0.35rem;
   vertical-align: -0.1em;
-}
-.campo-maquina { display: flex; flex-direction: column; gap: 0.3rem; }
-.campo-maquina select {
-  background: rgb(var(--t-control)); color: rgb(var(--t-texto)); border: 1px solid rgb(var(--t-tinta) / 0.2);
-  border-radius: calc(var(--t-radio) * 6px); padding: 0.5rem;
 }
 .salida-fuerte { color: rgb(var(--t-alerta)); }
 /* Dos clases: con una sola, .btn-primario (mas abajo) le pisaba el fondo. */
