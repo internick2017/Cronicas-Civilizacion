@@ -14,6 +14,7 @@ import MapTema from './MapTema.vue'
 import { tema } from '../../mapa/temas.js'
 import { amigosDe, propuestasPara } from './alianzas.js'
 import { deQuienEs } from './casilla.js'
+import { aprenderDe } from './nivelMaquina.js'
 import { colorCssDeJugador } from '../../mapa/sprites.js'
 import MapRoundLog from './MapRoundLog.vue'
 import MapVictory from './MapVictory.vue'
@@ -631,6 +632,7 @@ const salidaAbierta = ref(false)
 const confirmarSalida = async () => {
   salidaAbierta.value = false
   if (vista.value.estado === 'jugando') {
+    aprenderDe(id, false) // irse a mitad cuenta como perder
     try {
       await accion(id, jugadorId, token, { tipo: 'abandonar' })
     } catch {
