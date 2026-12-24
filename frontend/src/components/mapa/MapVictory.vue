@@ -3,6 +3,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { tr } from '../../i18n/idioma.js'
 import { Fiesta } from '../../composables/fiesta.js'
+import { aprenderDe } from './nivelMaquina.js'
 
 const props = defineProps({
   vista: { type: Object, required: true },
@@ -44,6 +45,7 @@ const copiado = ref(false)
 // El final se festeja: trofeo y confeti si gane, el sonido triste si gano otro.
 const caja = ref(null)
 onMounted(() => {
+  if (ganador.value) aprenderDe(props.vista.id, gane.value)
   if (gane.value) { Fiesta.triunfo(); Fiesta.confeti(220) }
   else if (ganador.value) { Fiesta.mal(); Fiesta.sacudir(caja.value) }
   else Fiesta.toque()

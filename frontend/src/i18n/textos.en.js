@@ -828,6 +828,8 @@ export default {
   'fácil': 'easy',
   'normal': 'normal',
   'difícil': 'hard',
+  'Se adapta a vos': 'Adapts to you',
+  'Si ganás, la próxima es más difícil; si perdés, más fácil.': 'If you win, the next one is harder; if you lose, easier.',
   '{0}: +{1} por turno': '{0}: +{1} per turn',
   '{0}: no estás produciendo (solo rinde con ciudades y edificios que lo generen)': '{0}: you are not producing any (it only comes from cities and buildings that generate it)',
   'Jugadores': 'Players',

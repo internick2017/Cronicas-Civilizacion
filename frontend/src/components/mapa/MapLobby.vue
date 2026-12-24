@@ -6,6 +6,7 @@ import MapMecanicas from './MapMecanicas.vue'
 import MapTamano from './MapTamano.vue'
 import MapTema from './MapTema.vue'
 import MapSalaOnline from './MapSalaOnline.vue'
+import { dificultadParaVos, anotarPartida } from './nivelMaquina.js'
 import { TEMAS, tema } from '../../mapa/temas.js'
 import { idioma, tr } from '../../i18n/idioma.js'
 
@@ -115,6 +116,12 @@ const rotulo = (texto) => (cargando.value ? tr('Preparando el mundo…') : texto
 // al default recien cuando llega la respuesta.
 const dificultadesIA = ref([])
 const dificultadIA = ref(null)
+// Jugando solo hay una opcion mas, que no es del backend: elige una de las suyas segun como te fue.
+const dificultadSolo = ref('adaptativa')
+const opcionesSolo = computed(() => [
+  { tipo: 'adaptativa', nombre: tr('Se adapta a vos'), descripcion: tr('Si ganás, la próxima es más difícil; si perdés, más fácil.') },
+  ...dificultadesIA.value,
+])
 
 // Razas: tambien salen del backend, con sus bonos, para no duplicar numeros que
 // cambian con el balance. Se elige al unirse (crear, jugar solo o unirse con codigo).
@@ -225,16 +232,18 @@ const jugarContraIA = async () => {
   }
   error.value = ''
   cargando.value = true
+  const seAdapta = dificultadSolo.value === 'adaptativa'
   try {
     const { id, codigo } = await crearPartida({
       nombre: nombrePartida.value || tr('Partida en solitario'),
       contraIA: true,
       bots: botsSolo.value,
-      dificultadIA: dificultadIA.value,
+      dificultadIA: seAdapta ? dificultadParaVos() : dificultadSolo.value,
       config: { ...configElegida(), idioma },
     })
     const sesion = await unirseAPartida(id, codigo)
     await iniciar(id)
+    if (seAdapta) anotarPartida(id)
     emit('partida-unida', sesion)
   } catch (err) {
     error.value = err.mensaje || tr('No se pudo iniciar la partida contra la máquina.')
@@ -471,12 +480,12 @@ onMounted(async () => {
 
         <div v-if="dificultadesIA.length" class="dificultad-lista" role="radiogroup" :aria-label="tr('Dificultad')">
           <label
-            v-for="d in dificultadesIA"
+            v-for="d in opcionesSolo"
             :key="d.tipo"
             class="dificultad-opcion"
-            :class="{ elegida: dificultadIA === d.tipo }"
+            :class="{ elegida: dificultadSolo === d.tipo }"
           >
-            <input type="radio" name="dificultadIA" :value="d.tipo" v-model="dificultadIA" />
+            <input type="radio" name="dificultadIA" :value="d.tipo" v-model="dificultadSolo" />
             <span class="dificultad-nombre">{{ d.nombre }}</span>
             <small>{{ d.descripcion }}</small>
           </label>
