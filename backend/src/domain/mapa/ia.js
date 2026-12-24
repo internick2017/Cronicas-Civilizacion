@@ -19,7 +19,7 @@ import { reglasDelModo, edificioApagado, mecanicaActiva } from './reglas/modo.js
 import {
   EDIFICIOS, UNIDADES, COSTO_CIUDAD, BONO_TERRENO_PRODUCCION, TECNOLOGIAS, COSTO_MEJORA_CIUDAD,
   bonoDefensa, defensaCiudad, BONO_DEFENSA_CIUDAD, esNaval, esTransporte, CAPACIDAD_DE,
-  DIFICULTADES_IA, DIFICULTAD_IA_DEFAULT, NIVEL_MAXIMO_ADMINISTRADO
+  DIFICULTADES_IA, DIFICULTAD_IA_DEFAULT, nivelDeIA, NIVEL_MAXIMO_ADMINISTRADO
 } from './constantes.js';
 import { marAdyacente, maravillaConstruida } from './reglas/comun.js';
 import { amigosDe } from './reglas/bandos.js';
@@ -50,6 +50,9 @@ import { ReglaError } from './errores.js';
 // ciudad, que se decide ultima) no llegaban a ejecutarse nunca. Sigue siendo un
 // backstop contra un bucle infinito, no un limite de juego.
 const PASOS_MAXIMOS = 200;
+// Arriba de 'dificil' la produccion extra alcanzaria para llenar los 200 pasos, y cada uno recorre el mapa en el mismo
+// proceso que atiende a todas las partidas. Con este tope el nivel puede subir sin limite y el turno no pasa a costar mas.
+const PASOS_CON_VENTAJA = 40;
 
 // Nivel a partir del cual una ciudad es MATEMATICAMENTE incapturable: su
 // defensa minima (peor tirada, con cuartel, en colinas) supera al ataque maximo
@@ -206,11 +209,13 @@ function quedaTierraSinDueno(estado) {
 }
 
 function perfilDe(estado, jugadorId) {
-  const jugador = jugadorPorId(estado, jugadorId);
-  const dificultad = DIFICULTADES_IA.includes(jugador?.dificultadIA)
-    ? jugador.dificultadIA
-    : DIFICULTAD_IA_DEFAULT;
-  return PERFILES_DIFICULTAD[dificultad];
+  const nivel = nivelDeIA(jugadorPorId(estado, jugadorId)?.dificultadIA);
+  const tope = DIFICULTADES_IA.length - 1;
+  const perfil = PERFILES_DIFICULTAD[DIFICULTADES_IA[Math.min(tope, Math.max(0, nivel))]];
+  if (nivel > tope) return { ...perfil, pasosMaximos: PASOS_CON_VENTAJA }; // y produce mas (reglas/turnos.js)
+  if (nivel >= 0) return perfil;
+  // Debajo de 'facil' cada nivel deja la cuarta parte de los pasos: termina casi sin mover.
+  return { ...perfil, probabilidadSaltear: 1 - (1 - perfil.probabilidadSaltear) * 0.25 ** -nivel };
 }
 
 const VECINOS_ORTOGONALES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
@@ -993,7 +998,7 @@ function jugarPasosIA(estado, jugadorId, rng, cargos) {
   let fallosSeguidos = 0;
   let fundacionesEsteTurno = 0;
 
-  for (let paso = 0; paso < PASOS_MAXIMOS; paso++) {
+  for (let paso = 0; paso < (perfil.pasosMaximos ?? PASOS_MAXIMOS); paso++) {
     // El "se distrae" tiene que vivir ACA, no adentro de decidirAccion: si
     // viviera ahi, un salteo aleatorio en un paso cualquiera se confundiria
     // con "no hay mas nada que hacer" y cortaria el turno entero de un tiro

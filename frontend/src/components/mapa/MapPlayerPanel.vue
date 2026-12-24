@@ -43,9 +43,8 @@ const guardarPais = () => {
   editandoPais.value = false
 }
 
-// Solo para la etiqueta al lado del bot: los datos de balance de cada
-// dificultad (que hace mejor/peor) viven en el backend (/api/map/constantes),
-// esto es puramente el texto de presentacion.
+// Solo para la etiqueta al lado del bot. Las partidas viejas traen uno de estos
+// tres nombres; las de ahora, el numero de nivel.
 const NOMBRE_DIFICULTAD = { facil: tr('fácil'), normal: tr('normal'), dificil: tr('difícil') }
 
 // La raza de cada jugador sale de la vista (es publica); su nombre, icono y
@@ -184,7 +183,7 @@ const RECURSOS_ICONOS = {
           @click="abrirEdicionPais"
         >✏️</button>
         <span v-if="razaDe(j)" class="raza-badge" :title="razaDe(j).descripcion">{{ razaDe(j).icono }} {{ razaDe(j).nombre }}</span>
-        <small v-if="j.esBot" class="dificultad-badge">{{ NOMBRE_DIFICULTAD[j.dificultadIA] || j.dificultadIA }}</small>
+        <small v-if="j.esBot" class="dificultad-badge">{{ NOMBRE_DIFICULTAD[j.dificultadIA] || tr('nivel {0}', [j.dificultadIA]) }}</small>
         <span v-if="misAliados.includes(j.id)" class="aliado" :title="tr('Son aliados: ganan juntos')">{{ tr('🤝 aliado') }}</span>
         <span v-if="!j.activo">{{ tr('· eliminado') }}</span>
         <span v-else-if="termino(j)" class="listo" :title="tr('Ya terminó su turno')">{{ tr('✔ terminó') }}</span>

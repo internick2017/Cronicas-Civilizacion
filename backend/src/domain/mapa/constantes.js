@@ -567,6 +567,20 @@ export const MIN_JUGADORES = 2;
 // esto evita que uno dependa del otro.
 export const DIFICULTADES_IA = ['facil', 'normal', 'dificil'];
 export const DIFICULTAD_IA_DEFAULT = 'normal';
+// Ademas de esos tres nombres (0, 1 y 2) la dificultad puede ser un numero entero, sin minimo ni maximo de juego:
+// la pantalla lo sube o lo baja segun como le fue a la persona. El 50 cuida al servidor de un pedido armado a mano
+// (mas produccion son mas cuentas por turno): jugando hay que ganar 48 seguidas arriba de 'dificil'.
+const NIVEL_IA_EXTREMO = 50;
+export const dificultadValida = (valor) => {
+  if (Number.isInteger(valor)) return Math.max(-NIVEL_IA_EXTREMO, Math.min(NIVEL_IA_EXTREMO, valor));
+  return DIFICULTADES_IA.includes(valor) ? valor : DIFICULTAD_IA_DEFAULT;
+};
+export const nivelDeIA = (valor) => {
+  const valida = dificultadValida(valor);
+  return Number.isInteger(valida) ? valida : DIFICULTADES_IA.indexOf(valida);
+};
+// Jugar mejor que 'dificil' no sabe: de ahi para arriba cada nivel le suma produccion. Es la ventaja que ve quien juega.
+export const VENTAJA_POR_NIVEL = 0.2;
 
 export const BONO_DEFENSA_CIUDAD = 1.5;
 

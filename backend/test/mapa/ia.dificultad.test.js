@@ -4,6 +4,8 @@ import { aplicar } from '../../src/domain/mapa/aplicar.js';
 import { unirse, iniciar } from '../../src/domain/mapa/reglas/partida.js';
 import { jugarTurnoIA, DIFICULTADES_IA, DIFICULTAD_IA_DEFAULT } from '../../src/domain/mapa/ia.js';
 import { crearRng } from '../../src/domain/mapa/rng.js';
+import { producirParaJugador } from '../../src/domain/mapa/reglas/turnos.js';
+import { dificultadValida } from '../../src/domain/mapa/constantes.js';
 
 function partidaCon(semilla, dificultadIA) {
   const e = crearEstado({ nombre: 'T', semilla });
@@ -155,5 +157,48 @@ describe('todas las dificultades siguen siendo robustas', () => {
       jugarTurnoIA(e, 'bot', crearRng('cierre-1'));
       expect(e.jugadores[e.indiceJugadorActual].id).not.toBe('bot');
     }
+  });
+});
+
+describe('el nivel como numero, sin minimo ni maximo', () => {
+  const acciones = (nivel) => [1, 2, 3, 4].reduce((n, i) => n + jugarIA(partidaCon(`n-${i}`, nivel), `r-${i}`).length, 0);
+  const oro = (nivel) => {
+    const e = partidaCon('n-1', nivel);
+    const capital = e.mapa.find((t) => t.ciudad && t.dueno === 'bot');
+    capital.ciudad.edificios = ['market', 'granary', 'library'];
+    return Object.values(producirParaJugador(e, 'bot')).reduce((a, b) => a + b, 0);
+  };
+
+  it('0, 1 y 2 son los tres nombres de siempre', () => {
+    ['facil', 'normal', 'dificil'].forEach((nombre, i) => {
+      expect(jugarIA(partidaCon('igual', i))).toEqual(jugarIA(partidaCon('igual', nombre)));
+    });
+  });
+
+  it('debajo de facil hace cada vez menos; arriba de dificil produce cada vez mas', () => {
+    expect(acciones(-2)).toBeLessThan(acciones(0));
+    expect(acciones(-6)).toBeLessThan(acciones(-2));
+    expect(oro(0)).toBe(oro(2));
+    expect(oro(4)).toBeGreaterThan(oro(2));
+    expect(oro(9)).toBeGreaterThan(oro(4));
+  });
+
+  it('la ventaja es solo de la maquina', () => {
+    const e = partidaCon('n-1', 9);
+    const antes = producirParaJugador(e, 'h1');
+    e.jugadores.find((j) => j.id === 'h1').dificultadIA = 9;
+    expect(producirParaJugador(e, 'h1')).toEqual(antes);
+  });
+
+  it('por mas que produzca, el turno tiene un tope de jugadas: no frena a las otras partidas', () => {
+    const e = partidaCon('n-1', 1000);
+    Object.assign(e.jugadores.find((j) => j.id === 'bot').recursos, { food: 1e6, wood: 1e6, stone: 1e6, gold: 1e6, science: 1e6 });
+    const pasos = jugarIA(e).filter((ev) => ev.tipo === 'UnidadReclutada' || ev.tipo === 'EdificioConstruido' || ev.tipo === 'EjercitoMovido');
+    expect(pasos.length).toBeLessThanOrEqual(40);
+  });
+
+  it('lo que no es un nivel cae al default, y un pedido enorme se recorta', () => {
+    for (const raro of [null, undefined, '5', 1.5, NaN, Infinity, {}]) expect(dificultadValida(raro)).toBe(DIFICULTAD_IA_DEFAULT);
+    expect([dificultadValida(1e9), dificultadValida(-1e9), dificultadValida(9)]).toEqual([50, -50, 9]);
   });
 });
